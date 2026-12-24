@@ -1,5 +1,14 @@
 // What every kind of shop sells. [name, Malayalam, price, effect]; h hunger, e energy, hp health, bag: you carry it, do: a service.
 export const GOODS = {
+  beachfry: [['Kallummakkaya fry', 'കല്ലുമ്മക്കായ', 80, { h: 38, e: 6 }], ['Fish cutlet', 'കട്‌ലറ്റ്', 40, { h: 20 }], ['Kaada fry', 'കാട ഫ്രൈ', 90, { h: 34 }], ['Omelette', 'ഓംലെറ്റ്', 30, { h: 18 }]],
+  coco: [['Tender coconut', 'ഇളനീർ', 50, { e: 26, hp: 3 }], ['Sugarcane juice', 'കരിമ്പിൻ ജ്യൂസ്', 30, { e: 20 }], ['Nannari sarbath', 'നന്നാറി സർബത്ത്', 25, { e: 18 }]],
+  pickle: [['Salted mango with chilli', 'ഉപ്പിലിട്ട മാങ്ങ', 20, { h: 8, e: 6 }], ['Salted pineapple', 'ഉപ്പിലിട്ട പൈനാപ്പിൾ', 30, { h: 12, e: 8 }], ['Boiled groundnuts', 'പുഴുങ്ങിയ കപ്പലണ്ടി', 20, { h: 14 }], ['Ice orathi', 'ഐസ് ഒരതി', 30, { e: 18 }]],
+  ice: [['Vanilla cone', 'ഐസ്ക്രീം', 40, { h: 10, e: 10 }], ['Kulfi', 'കുൽഫി', 30, { h: 10, e: 8 }], ['Ice stick', 'ഐസ് മിഠായി', 10, { e: 8 }]],
+  kites: [['Paper kite', 'പട്ടം', 60, { bag: 1, gift: 12 }], ['Balloons', 'ബലൂൺ', 20, { bag: 1, gift: 8 }], ['Bubble maker', 'കുമിള', 30, { bag: 1, gift: 8 }]],
+  chaya: [['Chaya', 'ചായ', 12, { e: 16, h: 3 }], ['Pazham pori', 'പഴംപൊരി', 15, { h: 18 }], ['Parippuvada', 'പരിപ്പുവട', 12, { h: 14 }], ['Black coffee', 'കട്ടൻ കാപ്പി', 10, { e: 20 }]],
+  corn: [['Roasted corn', 'ചോളം', 40, { h: 22 }], ['Maggi with egg', 'മാഗി', 60, { h: 34, e: 6 }], ['Bread omelette', 'ബ്രെഡ് ഓംലെറ്റ്', 50, { h: 30 }]],
+  choc: [['Plain homemade chocolate', 'ചോക്ലേറ്റ്', 120, { bag: 1, h: 14, e: 10, gift: 18 }], ['Cardamom', 'ഏലക്ക', 260, { bag: 1, gift: 20 }], ['Hill honey', 'കാട്ടുതേൻ', 340, { bag: 1, h: 10, hp: 8, gift: 22 }]],
+  teafactory: [['Orthodox tea, 250 g', 'തേയില', 180, { bag: 1, gift: 18 }], ['Green tea, 100 g', 'ഗ്രീൻ ടീ', 150, { bag: 1, gift: 16 }], ['White tea, 50 g', 'വൈറ്റ് ടീ', 620, { bag: 1, gift: 34 }], ['Factory tour and a cup', 'ഫാക്ടറി കാണാം', 100, { e: 26, h: 4 }]],
   stores: [['Glucose biscuits', 'ബിസ്ക്കറ്റ്', 20, { bag: 1, h: 14, e: 4 }], ['Banana chips', 'കായ വറുത്തത്', 40, { bag: 1, h: 20 }], ['Bottled water', 'കുപ്പിവെള്ളം', 20, { bag: 1, e: 10 }], ['Peanut candy', 'കടലമിഠായി', 10, { bag: 1, h: 8, e: 4 }], ['Umbrella', 'കുട', 260, { do: 'umb' }], ['Gift hamper', 'സമ്മാനപ്പൊതി', 220, { bag: 1, gift: 22 }]],
   super: [['Rice and curry meal kit', 'ഊണ് കിറ്റ്', 90, { bag: 1, h: 55, e: 6 }], ['Mango juice', 'മാമ്പഴ ജ്യൂസ്', 35, { bag: 1, h: 8, e: 14 }], ['Chocolate box', 'ചോക്ലേറ്റ്', 180, { bag: 1, h: 16, gift: 20 }], ['Fruit pack', 'പഴങ്ങൾ', 80, { bag: 1, h: 30, hp: 6 }], ['First-aid box', 'പ്രഥമശുശ്രൂഷ പെട്ടി', 240, { bag: 1, hp: 45 }], ['Vehicle repair kit', 'റിപ്പയർ കിറ്റ്', 900, { bag: 1, fix: 1 }]],
   medical: [['Bandage pack', 'ബാൻഡേജ്', 60, { bag: 1, hp: 20 }], ['First-aid box', 'പ്രഥമശുശ്രൂഷ പെട്ടി', 240, { bag: 1, hp: 45 }], ['ORS drink', 'ഒ.ആർ.എസ്', 25, { e: 20, hp: 3 }], ['Pain balm', 'ബാം', 75, { hp: 10, e: 6 }]],

@@ -3,8 +3,8 @@
 // arrives is trusted: numbers are clamped, names are looked up in fixed lists, words are shown as plain text.
 import { clamp, damp, angDiff } from './util.js';
 import { txt } from './players.js';
-export const CLIPS = ['idle', 'walk', 'run', 'talk', 'look', 'texting', 'phone', 'sit', 'read', 'guard', 'guard_walk', 'guard_run', 'block', 'punchL', 'punchR', 'kick', 'bat', 'hit', 'fall', 'getup', 'handsup', 'handsup_walk', 'cuff', 'cuff_walk', 'aim', 'aim_walk', 'shot', 'cower', 'film', 'film_walk', 'umb', 'umb_walk', 'namaste', 'wave', 'aim_run', 'handsup_run', 'carry', 'tend'];
-const ONCE = new Set(['punchL', 'punchR', 'kick', 'bat', 'hit', 'fall', 'getup', 'shot']), HELD = [null, 'bat', 'lathi', 'gun', 'umb', 'paper', 'cell'], KIND = ['cop', 'amb', 'bike', 'gang'], TYPES = ['suv', 'van', 'bike', 'scooter', 'auto', 'saloon', 'danfo', 'bus', 'truck'];
+export const CLIPS = ['idle', 'walk', 'run', 'talk', 'look', 'texting', 'phone', 'sit', 'read', 'guard', 'guard_walk', 'guard_run', 'block', 'punchL', 'punchR', 'kick', 'bat', 'hit', 'fall', 'getup', 'handsup', 'handsup_walk', 'cuff', 'cuff_walk', 'aim', 'aim_walk', 'shot', 'cower', 'film', 'film_walk', 'umb', 'umb_walk', 'namaste', 'wave', 'aim_run', 'handsup_run', 'carry', 'tend', 'swim', 'crawl', 'tread', 'dive', 'pick', 'reach', 'hand', 'count'];
+const ONCE = new Set(['punchL', 'punchR', 'kick', 'bat', 'hit', 'fall', 'getup', 'shot', 'pick', 'reach', 'hand', 'count']), HELD = [null, 'bat', 'lathi', 'gun', 'umb', 'paper', 'cell'], KIND = ['cop', 'amb', 'bike', 'gang'], TYPES = ['suv', 'van', 'bike', 'scooter', 'auto', 'saloon', 'danfo', 'bus', 'truck'];
 const n1 = v => Math.round(v * 10) / 10, n2 = v => Math.round(v * 100) / 100, num = (v, a, b) => Number.isFinite(v) ? clamp(v, a, b) : 0, pickOf = (L, i) => Number.isInteger(i) && i >= 0 && i < L.length ? L[i] : L[0];
 export class Shared {
   constructor(g) { this.g = g; this.cops = []; this.cars = []; this.said = []; this.seq = Math.floor(Math.random() * 1e5); this.moves = new Map(); this.inc = null; this.news = null; this.seen = new Map(); }

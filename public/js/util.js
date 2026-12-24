@@ -14,6 +14,11 @@ export function noise2(seed) {
   const at = (x, y) => g[(x * 73 + y * 1031 & 4095)];
   return (x, y) => { const i = Math.floor(x), j = Math.floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); return lerp(lerp(at(i, j), at(i + 1, j), u), lerp(at(i, j + 1), at(i + 1, j + 1), u), v) * 2 - 1; };
 }
+// finds the few boxes near a point instead of walking through all of them; boxes added later are picked up by themselves
+export function grid(L, S) {
+  const m = new Map(); let n = 0; const none = []; const add = b => { for (let i = Math.floor(b.x0 / S); i <= Math.floor(b.x1 / S); i++) for (let j = Math.floor(b.z0 / S); j <= Math.floor(b.z1 / S); j++) { const k = i * 4096 + j; const c = m.get(k); c ? c.push(b) : m.set(k, [b]); } };
+  return (x, z, r) => { while (n < L.length) add(L[n++]); if (!r) return m.get(Math.floor(x / S) * 4096 + Math.floor(z / S)) || none; const a = Math.floor((x - r) / S), b = Math.floor((x + r) / S), c = Math.floor((z - r) / S), d = Math.floor((z + r) / S); if (a === b && c === d) return m.get(a * 4096 + c) || none; const o = new Set(); for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) for (const e of m.get(i * 4096 + j) || none) o.add(e); return o; };
+}
 // uniforms shared by every material
 export const U = {
   uTime: { value: 0 }, uWet: { value: 0 }, uRain: { value: 0 }, uNight: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) },

@@ -6,6 +6,9 @@ A living Kerala in the browser, by Njure Entertainments. This folder is the whol
 | --- | --- |
 | `public/` | The game. No build step. |
 | `public/js/config.js` | Settings: Google Street View key, Mapillary token, starting town |
+| `public/js/bazaar.js`, `landmarks.js` | The market district and the real names of public places in each town |
+| `public/js/inside.js`, `goods.js` | Rooms inside buildings, and what every shop sells |
+| `public/js/crash.js` | Collisions, dents, tipping, fire, repairs |
 | `public/js/host.js` | Connects the game to the server below |
 | `src/worker.js` | The server: live players, chat, shop fronts, townspeople's typed replies |
 | `wrangler.jsonc` | Cloudflare settings, including the address play.njuregroup.in |

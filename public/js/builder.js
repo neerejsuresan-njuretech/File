@@ -38,7 +38,7 @@ export class Builder {
     let tris = 0; for (const P of this.parts.values()) {
       const g = new THREE.BufferGeometry(), n = P.p.length / 3; g.setAttribute('position', new THREE.Float32BufferAttribute(P.p, 3)); g.setAttribute('normal', new THREE.Int8BufferAttribute(P.n.map(x => Math.round(x * 127)), 3, true)); g.setAttribute('uv', new THREE.Float32BufferAttribute(P.u, 2));
       g.setAttribute('color', new THREE.Float32BufferAttribute(P.c, 3)); if (P.r.length) g.setAttribute('rd', new THREE.Float32BufferAttribute(P.r, 4)); g.setIndex(n > 65535 ? new THREE.Uint32BufferAttribute(P.i, 1) : new THREE.Uint16BufferAttribute(P.i, 1));
-      const m = new THREE.Mesh(g, M[P.mat]); if (!m.material) throw Error('no material ' + P.mat); const road = P.mat === 'road'; m.castShadow = !road && P.mat !== 'wire' && P.mat !== 'paver'; m.receiveShadow = true; if (!road && P.mat !== 'paver' && P.mat !== 'wire') m.layers.enable(1); m.matrixAutoUpdate = false; group.add(m); tris += P.i.length / 3;
+      const m = new THREE.Mesh(g, M[P.mat]); if (!m.material) throw Error('no material ' + P.mat); const road = P.mat === 'road' || P.mat === 'ground'; m.castShadow = !road && P.mat !== 'wire' && P.mat !== 'paver'; m.receiveShadow = true; if (!road && P.mat !== 'paver' && P.mat !== 'wire' && P.mat !== 'ground') m.layers.enable(1); m.matrixAutoUpdate = false; group.add(m); tris += P.i.length / 3;
     } return tris;
   }
 }

@@ -50,6 +50,8 @@ export const busPaint = `#include <color_fragment>
    else if( b0.r > .55 && b0.g < .1 ) { float w = 1.02 + .30 * sin( z * .55 + .6 ); c = mix( c, cream, clamp( BAND( w, w + .30 ) + step( 2.44, y ), 0., 1. ) ); if( face ) c = mix( cream, b0, clamp( BAND( .4, .84 ) + BAND( 1.22, 1.48 ), 0., 1. ) ); }
    else if( b0.r > .3 && b0.g < .02 ) { c = mix( c, cream, clamp( BAND( 1.10, 1.42 ) + step( 2.44, y ), 0., 1. ) ); if( face ) c = mix( b0, cream, clamp( BAND( .84, 1.48 ) + step( 2.44, y ), 0., 1. ) ); }
    else { c = mix( c, wh, clamp( BAND( .72, .77 ) + BAND( .84, .89 ) + BAND( .96, 1.01 ) + step( 3.045, y ), 0., 1. ) ); }
+   { float sm = min( abs( fract( z / .97 + .5 ) - .5 ) * .97, abs( y - 1.42 ) ), e = fwidth( z ) + fwidth( y ) + .001, near = smoothstep( 24., 8., length( vViewPosition ) ); vec2 rv = vec2( fract( z / .12 ) - .5, abs( y - 1.385 ) / .12 ); float seam = face ? 0. : smoothstep( .007 + e, .004, sm ) * step( y, 1.42 ); c *= 1. - .45 * seam * near; c = mix( c, c * 1.35 + .03, smoothstep( .16, .1, length( rv ) ) * near * ( face ? 0. : 1. ) );
+     float ru = smoothstep( .55, .8, texture2D( uGrime, vec2( z * 1.3, y * .12 ) ).g ) * smoothstep( 1.5, .5, y ); c = mix( c, vec3( .16, .055, .02 ), ru * .28 ); c *= .93 + .14 * texture2D( uNoise, vec2( z, y ) * .23 ).r; }
    float d = smoothstep( .95, .3, y + texture2D( uGrime, vL.zy * .4 ).g * .3 ); diffuseColor.rgb = mix( c, vec3( .20, .13, .085 ), d * .32 ); }`;
 // ---------- boards and lettering, one small sheet for each bus
 const cache = new Map();

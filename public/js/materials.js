@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { busPaint } from './bus.js';
+import { relief } from './relief.js';
 import { U } from './util.js';
 import { finish } from './fx.js';
 const TL = new THREE.TextureLoader();
@@ -116,6 +117,8 @@ export function makeMaterials(q) {
   M.misc = use(new S({ vertexColors: true, roughness: 1, metalness: 1 }), 'misc', s => { PRB(s); stv(s); rep(s, '#include <common>', '#include <common>\nvarying vec3 vP;'); rep(s, '#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = pow( diffuseColor.rgb, vec3( 2.2 ) );'); rep(s, '#include <roughnessmap_fragment>', 'float roughnessFactor = max( vP.x, .06 );'); rep(s, '#include <metalnessmap_fragment>', 'float metalnessFactor = vP.y;');
     rep(s, '#include <emissivemap_fragment>', `if( vP.z > .1 ) { vec3 e = vP.z < .37 ? vec3( 1., .90, .70 ) * ( .25 + vSt.x * 14. ) : vP.z < .62 ? vec3( 1., .03, .015 ) * ( .08 + vSt.x * 1.1 + vSt.y * 7. ) : vP.z < .87 ? vec3( 1., .42, .02 ) * .12 : vec3( 1., .45, .06 ) * ( .3 + uNight * 2. ); totalEmissiveRadiance += e; }`); });
   M.wheel = use(new S({ vertexColors: true, roughness: 1, metalness: 1 }), 'wheel', s => { PRB(s); rep(s, '#include <common>', '#include <common>\nvarying vec3 vP;'); rep(s, '#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = pow( diffuseColor.rgb, vec3( 2.2 ) );'); rep(s, '#include <roughnessmap_fragment>', 'float roughnessFactor = max( vP.x, .08 );'); rep(s, '#include <metalnessmap_fragment>', 'float metalnessFactor = vP.y;'); });
+  // real depth for stone, brick, tar and earth
+  for (const [k, t, d, z] of [['brick', 'brick', .026, 1.8], ['laterite', 'laterite', .04, 1.7], ['paver', 'paver', .026, 1.5], ['roof', 'roof', .036, 1.15], ['road', 'asphalt', .016, 5], ['ground', 'soil', .05, 4], ['concrete', 'concrete', .008, 3], ['bark', 'bark', .03, 1.4], ['hedge', 'hedge', .09, 1.8]]) if (M[k] && tex[t + '_n'] && (q.level > 1 || !['hedge', 'concrete', 'bark'].includes(k))) relief(M[k], tex[t + '_n'], d, z, q.level);
   return M;
 }
 // people: one atlas per character, clothing can be dyed per person

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { clamp, damp, angDiff, U } from './util.js';
 import { drive, SPEC } from './actors.js';
-const MASS = { auto: 420, scooter: 230, bike: 270, saloon: 1250, suv: 1900, van: 1700, danfo: 2600, truck: 6500, bus: 9500 }, hyp = Math.hypot, rnd = Math.random, D = new THREE.Object3D(), C0 = new THREE.Color(), HP = Math.PI / 2;
+const MASS = { auto: 420, scooter: 230, bike: 270, saloon: 1250, suv: 1900, van: 1700, danfo: 2600, truck: 6500, bus: 9500, fire: 7800 }, hyp = Math.hypot, rnd = Math.random, D = new THREE.Object3D(), C0 = new THREE.Color(), HP = Math.PI / 2;
 const two = v => v.type === 'scooter' || v.type === 'bike', open = v => two(v) || v.type === 'auto', inert = v => MASS[v.type] * (v.L * v.L + v.W * v.W) / 12;
 const MAD = ['എടോ, കണ്ണ് കാണില്ലേ?|Hey, can’t you see?', 'എന്റെ വണ്ടി! ഇതാര് നന്നാക്കും?|My vehicle! Who will pay for this?', 'പതുക്കെ ഓടിക്കെടോ!|Drive slowly, man!', 'നോക്കി ഓടിച്ചൂടേ?|Can’t you look where you drive?'], CARE = ['അയ്യോ, അപകടം!|Oh no, an accident!', 'ആർക്കെങ്കിലും പറ്റിയോ?|Is anyone hurt?', 'ആംബുലൻസ് വിളിക്ക്!|Call an ambulance!'];
 const pick = a => a[Math.floor(rnd() * a.length)];

@@ -1,0 +1,26 @@
+# Puts the finished trailer clips on the branch film-shots. Never touches main.
+name: Collect the trailer shots
+on:
+  push:
+    branches: [film-collect]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: 51660126732
+          github-token: ${{ github.token }}
+          path: out
+          merge-multiple: true
+      - run: |
+          ls -la out
+          git checkout -q --orphan film-shots && git rm -rqf --cached . 
+          git add -f out
+          git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Trailer shots"
+          git push -qf origin film-shots

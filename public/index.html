@@ -59,9 +59,19 @@ h1,h2,h3,.hd{font-family:"TC Sign","Arial Narrow",sans-serif;font-weight:700;mar
   <figure class="pn p5" style="--i:4"><img src="art/street.webp" alt=""></figure>
   <div class="pc"><p id="tagline">Every street has a twin. Walk it, work in it, rent a home, open a shop, and live under the same sun that is over the real place right now.</p>
   <div id="bar"><i></i></div>
-  <div class="row"><button class="cta" id="play" disabled>Loading</button><button class="ghost" id="pickTown" disabled>Choose a town</button><claude-share></claude-share></div>
+  <div class="row"><button class="cta" id="play" disabled>Loading</button><button class="ghost" id="pickTown" disabled>Choose a town</button><button class="ghost" id="seeTr">Trailer</button><claude-share></claude-share></div>
   <small id="load">Njure Entertainments prototype</small></div></div>
 </section>
+<style>
+#trailer{position:fixed;inset:0;z-index:30;background:#08060a;display:grid;place-items:center;opacity:1;transition:opacity .5s}
+#trailer.off{opacity:0;pointer-events:none}
+#trailer video{width:100%;height:100%;object-fit:contain;background:#08060a}
+#trailer .tb{position:absolute;right:calc(18px + var(--sr));bottom:calc(20px + var(--sb));display:flex;gap:12px;align-items:center}
+#trailer .tb .cta{min-height:52px;font-size:25px;padding:0 26px}#trailer .tb .ghost{min-height:52px}
+#trLoad{position:absolute;left:calc(18px + var(--sl));bottom:calc(30px + var(--sb));font-size:14px;color:#cbbfd2;text-shadow:0 1px 3px #000}
+@media(max-width:520px){#trLoad{bottom:calc(86px + var(--sb))}}
+</style>
+<section id="trailer" hidden aria-label="Trailer"><video id="trv" playsinline preload="none" poster="video/poster.jpg"></video><div id="trLoad" role="status"></div><div class="tb"><button class="cta" id="trSound" hidden>Sound on</button><button class="ghost" id="trSkip">Skip</button></div></section>
 
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5;text-shadow:0 1px 3px #000c,0 0 14px #0006}

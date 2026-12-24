@@ -2,7 +2,7 @@ import * as THREE from 'three';
 // Collects quads per material and street section, then turns them into a few big meshes.
 export class Builder {
   constructor(chunk = 130) { this.chunk = chunk; this.parts = new Map(); this.boxes = []; this.at(0, 0, 0, 0); this.uo = 0; }
-  at(x, y, z, a) { this.t = { x, y, z, c: Math.cos(a), s: Math.sin(a), a }; return this; }
+  at(x, y, z, a) { const b = this.base; if (b) { const c = Math.cos(b.a), n = Math.sin(b.a), dx = x - b.ox, dz = z - b.oz; x = b.x + c * dx + n * dz; z = b.z - n * dx + c * dz; y += b.y || 0; a += b.a; } this.t = { x, y, z, c: Math.cos(a), s: Math.sin(a), a }; return this; }
   W(x, y, z) { const t = this.t; return [t.x + t.c * x + t.s * z, t.y + y, t.z - t.s * x + t.c * z]; }
   part(mat) { const k = mat + '|' + Math.floor((this.t.z + 2000) / this.chunk) + (this.t.x > 60 ? 'e' : this.t.x < -70 ? 'w' : ''); let p = this.parts.get(k); if (!p) this.parts.set(k, p = { mat, p: [], n: [], u: [], c: [], r: [], i: [] }); return p; }
   quad(mat, pts, n, uv, col = [1, 1, 1], rd) {
@@ -23,7 +23,7 @@ export class Builder {
     if (!s.includes('d')) this.quad(mat, [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [0, -1, 0], [[x0 + u, z0], [x1 + u, z0], [x1 + u, z1], [x0 + u, z1]], col);
     if (o.solid) this.solid(x0, x1, z0, z1, y0, y1);
   }
-  solid(x0, x1, z0, z1, y0 = 0, y1 = 3, tag) { const a = this.W(x0, y0, z0), b = this.W(x1, y1, z1), c = this.W(x0, y0, z1), d = this.W(x1, y0, z0); const X = [a[0], b[0], c[0], d[0]], Z = [a[2], b[2], c[2], d[2]]; const o = { x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z), y0: a[1], y1: b[1], tag }; this.boxes.push(o); return o; }
+  solid(x0, x1, z0, z1, y0 = 0, y1 = 3, tag) { const a = this.W(x0, y0, z0), b = this.W(x1, y1, z1), c = this.W(x0, y0, z1), d = this.W(x1, y0, z0); const X = [a[0], b[0], c[0], d[0]], Z = [a[2], b[2], c[2], d[2]]; const o = { x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z), y0: a[1], y1: b[1], tag }; if (Math.abs(this.t.c * this.t.s) > .02) o.q = [this.t.x, this.t.z, this.t.c, this.t.s, Math.min(x0, x1), Math.max(x0, x1), Math.min(z0, z1), Math.max(z0, z1)]; this.boxes.push(o); return o; }
   cyl(mat, x, y0, z, r0, r1, h, seg, col, cap = true) {
     const P = this.part(mat), b = P.p.length / 3; for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); for (const [r, y, v] of [[r0, y0, 0], [r1, y0 + h, h]]) { const w = this.W(x + c * r, y, z + s * r); P.p.push(...w); const n = [c, (r0 - r1) / h, s]; const t = this.t; P.n.push(t.c * n[0] + t.s * n[2], n[1], -t.s * n[0] + t.c * n[2]); P.u.push(i / seg * r0 * 6.28, v); P.c.push(...col); } }
     for (let i = 0; i < seg; i++) { const q = b + i * 2; P.i.push(q, q + 1, q + 3, q, q + 3, q + 2); }
@@ -34,8 +34,10 @@ export class Builder {
     V.forEach((v, i) => { d.subVectors(V[Math.min(i + 1, V.length - 1)], V[Math.max(i - 1, 0)]).normalize(); up.set(0, 1, 0); if (Math.abs(d.y) > .95) up.set(1, 0, 0); sd.crossVectors(up, d).normalize(); up.crossVectors(d, sd); if (i) L += v.distanceTo(V[i - 1]); for (let k = 0; k <= seg; k++) { const a = k / seg * 6.2832, nx = sd.x * Math.cos(a) + up.x * Math.sin(a), ny = sd.y * Math.cos(a) + up.y * Math.sin(a), nz = sd.z * Math.cos(a) + up.z * Math.sin(a), rr = Array.isArray(r) ? r[i] : r; P.p.push(v.x + nx * rr, v.y + ny * rr, v.z + nz * rr); P.n.push(nx, ny, nz); P.u.push(k / seg * rr * 6.28, L); P.c.push(...col); } });
     for (let i = 0; i < V.length - 1; i++) for (let k = 0; k < seg; k++) { const a = b + i * (seg + 1) + k, c = a + seg + 1; P.i.push(a, a + 1, c + 1, a, c + 1, c); }
   }
-  build(M, group) {
+  build(M, group) { const g = this.steps(M, group); let r; do r = g.next(); while (!r.done); return r.value; }
+  *steps(M, group) {
     let tris = 0; for (const P of this.parts.values()) {
+      yield;
       const g = new THREE.BufferGeometry(), n = P.p.length / 3; g.setAttribute('position', new THREE.Float32BufferAttribute(P.p, 3)); g.setAttribute('normal', new THREE.Int8BufferAttribute(P.n.map(x => Math.round(x * 127)), 3, true)); g.setAttribute('uv', new THREE.Float32BufferAttribute(P.u, 2));
       g.setAttribute('color', new THREE.Float32BufferAttribute(P.c, 3)); if (P.r.length) g.setAttribute('rd', new THREE.Float32BufferAttribute(P.r, 4)); g.setIndex(n > 65535 ? new THREE.Uint32BufferAttribute(P.i, 1) : new THREE.Uint16BufferAttribute(P.i, 1));
       const m = new THREE.Mesh(g, M[P.mat]); if (!m.material) throw Error('no material ' + P.mat); const road = P.mat === 'road' || P.mat === 'ground'; m.castShadow = !road && P.mat !== 'wire' && P.mat !== 'paver'; m.receiveShadow = true; if (!road && P.mat !== 'paver' && P.mat !== 'wire' && P.mat !== 'ground') m.layers.enable(1); m.matrixAutoUpdate = false; group.add(m); tris += P.i.length / 3;

@@ -10,7 +10,7 @@ export class Shared {
   constructor(g) { this.g = g; this.cops = []; this.cars = []; this.said = []; this.seq = Math.floor(Math.random() * 1e5); this.moves = new Map(); this.inc = null; this.news = null; this.seen = new Map(); }
   clear() { for (const c of this.cops) this.dropCop(c); this.cops = []; for (const j of this.cars) this.dropCar(j); this.cars = []; this.moves.clear(); this.said = []; this.inc = null; this.seen.clear(); }
   // the player with the lowest id in this place looks after incidents between townspeople
-  host() { const n = this.g.net(); if (!n.room || !n.me) return true; for (const id of n.map.keys()) if (id < n.me) return false; return true; }
+  host() { const n = this.g.net(); if (!n.room || !n.me) return true; for (const [id, r] of n.map) if (id < n.me && !r.far) return false; return true; }
   spoke(p, text, t) { if (!p.key || p.pup) return; this.said = this.said.filter(s => s.k !== p.key).slice(-2); this.said.push({ k: p.key, n: ++this.seq, x: text.slice(0, 110), t: Date.now() + t * 1000 + 600 }); }
   tell(text) { this.news = [++this.seq, text]; }
   // ---------- what I send

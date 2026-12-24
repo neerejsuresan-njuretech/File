@@ -162,7 +162,7 @@ iframe.sv{width:100%;height:300px;border:0;border-radius:10px;background:#000}
 
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
 <script>
-addEventListener('error',e=>{if(!window.tcReady){const d=document.getElementById('err');d.hidden=false;d.textContent='The game could not start: '+(e.message||'a file did not load')+'. Check your connection and reload.'}},true);
+addEventListener('error',e=>{if(!window.tcReady){const d=document.getElementById('err');d.hidden=false;const m=e.message||'';d.textContent=/webgl/i.test(m)?'This browser cannot show 3D graphics. Open the game in an up-to-date Chrome, Edge, Firefox or Safari, with hardware acceleration turned on.':'The game could not start: '+(m||'a file did not load').replace(/\.+$/,'')+'. Check your connection and reload.'}},true);
 </script>
 <script src="js/host.js"></script>
 <script type="module" src="js/main.js"></script>

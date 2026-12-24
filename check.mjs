@@ -6,9 +6,6 @@ const [X, Y] = P, step = async (n = 10) => { for (let k = 0; k < n; k++) { for (
 await X.evaluate("trueCity.S.name='Test A'"); await Y.evaluate("trueCity.S.name='Test B'"); await step(14);
 log('server connected', await X.evaluate('trueCityOnline()'), await Y.evaluate('trueCityOnline()')); const see = "[...trueCity.net.map.values()].map(r=>r.name)"; log('A sees', await X.evaluate(see), 'B sees', await Y.evaluate(see));
 await X.evaluate("trueCity.net.send('m','Hello from A')"); await step(6); log('B chat', await Y.evaluate("[...document.querySelectorAll('#log p')].map(p=>p.textContent)"));
-log('weather', await X.evaluate("JSON.stringify(trueCity.G.w)").then(s => s.slice(0, 200)));
-log('town', JSON.stringify(await X.evaluate("({rooms:trueCity.T.rooms.length,places:trueCity.T.places.length})")));
-log('inside a shop', JSON.stringify(await X.evaluate("(()=>{const t=trueCity,P=t.P,r=t.T.rooms.find(r=>r.cat==='bakery'&&!r.closed);P.x=r.p[0];P.z=r.p[2];for(let i=0;i<20;i++)t.step(.05);const s=r.spots.find(s=>!s.t);P.x=s.p[0];P.z=s.p[1];for(let i=0;i<10;i++)t.step(.05);t.draw(.05);return [t.inside.cur&&t.inside.cur.name,t.context()&&t.context().t]})()")));
-log('crash', JSON.stringify(await X.evaluate("(()=>{const t=trueCity,o=t.fleet.add('suv',4,60,0,{parked:1}),m=t.fleet.add('saloon',3.2,20,0,{parked:1,mine:1});t.board(m,true);m.v=22;for(let i=0;i<100;i++)t.step(.03);t.draw(.05);return [m.dents&&m.dents.length,m.dmg|0,o.dmg|0]})()"))); await step(12);
-log('the other player sees the damage', JSON.stringify(await Y.evaluate("[...trueCity.net.map.values()].map(r=>r.car&&r.car.dents&&r.car.dents.length)")));
+log('real map', JSON.stringify(await X.evaluate("({key:trueCity.place.key,rooms:trueCity.T.rooms.length,lanes:trueCity.T.lanes.length,buses:trueCity.buses.list.length,jobs:trueCity.jobs.open().length,types:Object.keys(trueCity.fleet.T).length})")));
+log('metro', JSON.stringify(await X.evaluate("(async()=>{const t=trueCity;await t.travel(t.K.place(9.98332,76.28244));for(let i=0;i<20;i++)t.step(.05);t.draw(.05);return [t.place.name,t.T.tracks.map(q=>[q.metro,q.stops.map(s=>s.name)]),t.T.signals.length]})()")));
 log('problems', X.bad, Y.bad); await b.close();

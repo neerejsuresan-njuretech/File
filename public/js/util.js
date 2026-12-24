@@ -24,7 +24,7 @@ export const U = {
   uTime: { value: 0 }, uWet: { value: 0 }, uRain: { value: 0 }, uNight: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) },
   uSunCol: { value: new THREE.Color(1, 1, 1) }, uNoise: { value: null }, uGrime: { value: null }, uWaterN: { value: null },
   uRefl: { value: null }, uReflM: { value: new THREE.Matrix4() }, uReflOn: { value: 0 }, uFogC: { value: new THREE.Color() }, uFogD: { value: 0.002 }, uWind: { value: 1 },
-  uCloud: { value: 0.3 }, uSkyTop: { value: new THREE.Color() },
+  uCau: { value: new THREE.Vector4(-999, 0, 0, 0) }, uCloud: { value: 0.3 }, uSkyTop: { value: new THREE.Color() },
 };
 // aerial perspective: fog glows towards the sun
 THREE.ShaderChunk.fog_fragment = `

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { U } from './util.js';
+import { finish } from './fx.js';
 const TL = new THREE.TextureLoader();
 export const tex = {};
 const srgb = ['asphalt', 'paver', 'soil', 'grass', 'sand', 'roof', 'laterite', 'bark', 'hedge', 'plaster', 'concrete', 'brick', 'tile', 'floor', 'wood'];
@@ -21,7 +22,7 @@ varying vec3 vW;varying vec3 vWN;uniform sampler2D uNoise,uGrime,uRefl,uWaterN;u
 //TCDECL
 `;
 function use(mat, key, edit) {
-  mat.onBeforeCompile = s => { for (const k in U) s.uniforms[k] = U[k]; s.vertexShader = worldPos(s.vertexShader); s.fragmentShader = s.fragmentShader.replace('#include <common>', HEAD); edit?.(s); };
+  mat.onBeforeCompile = s => { for (const k in U) s.uniforms[k] = U[k]; s.vertexShader = worldPos(s.vertexShader); s.fragmentShader = s.fragmentShader.replace('#include <common>', HEAD); edit?.(s); finish(s, key, use.level); };
   mat.customProgramCacheKey = () => key; return mat;
 }
 const rep = (s, a, b) => { if (a === '#include <common>' && s.fragmentShader.includes('//TCDECL')) { a = '//TCDECL'; b = b.slice(17) + '\n//TCDECL'; } s.fragmentShader = s.fragmentShader.replace(a, () => b); };
@@ -41,7 +42,7 @@ const weather = (amt, glow) => s => {
 };
 const PRB = (s, n) => s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 _pbr;varying vec3 vP;' + (n || '')).replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=_pbr;');
 export function makeMaterials(q) {
-  const S = THREE.MeshStandardMaterial, V = { vertexColors: true }; const M = {};
+  use.level = q.level; const S = THREE.MeshStandardMaterial, V = { vertexColors: true }; const M = {};
   const std = (k, size, o = {}, edit = weather(1)) => { const { t = k, ns = 1, ...r } = o; const m = new S({ ...V, map: tex[t + '_c'], normalMap: tex[t + '_n'], roughness: .88, ...r }); m.map = tex[t + '_c'].clone(); m.normalMap = tex[t + '_n'].clone(); m.map.repeat.set(1 / size, 1 / size); m.normalMap.repeat.copy(m.map.repeat); m.normalScale.set(ns, ns); return M[k] = use(m, 'std' + k, edit); };
   std('plaster', 2.6, { ns: 1.4 }, weather(.72)); std('concrete', 3, { ns: 1.1 }); std('brick', 1.8, { ns: 1.2 }); std('laterite', 1.7, { ns: 1.2, roughness: .95 }); std('roof', 1.15, { ns: 1.3, roughness: .82 }, weather(.55));
   std('tile', 2, { roughness: .45 }, weather(.35)); std('wood', 1.6, { roughness: .62 }, weather(.25)); std('paver', 1.5, { ns: .9, roughness: .9 }, weather(.5));
@@ -91,7 +92,7 @@ export function makeMaterials(q) {
   road('ground', { t: 'soil', s: 4, n: .6, r: .97, vc: true }, `
      vec3 gc = texture2D( uGrassC, vW.xz / 3.2 ).rgb, sc = texture2D( uSandC, vW.xz / 4. ).rgb; float gw = smoothstep( .28, .62, vColor.r + ( n1.r - .5 ) * .9 + ( n2.r - .5 ) * .35 );
      vec3 so = mix( vec3( dot( diffuseColor.rgb, vec3( .4 ) ) ), diffuseColor.rgb, .74 ) * ( .72 + .5 * n1.b ); gc *= mix( vec3( 1. ), vec3( 1.35, 1.12, .62 ), smoothstep( .45, .8, n1.b ) * .7 ); vec3 far = mix( gc, vec3( .066, .092, .030 ) * ( .7 + n1.r * .7 ), smoothstep( 40., 160., length( vViewPosition ) ) * .7 );
-     vec3 c0 = mix( so, far, gw ); c0 = mix( c0, sc * ( .80 + .32 * n1.r ), smoothstep( .35, .65, vColor.g + ( n2.r - .5 ) * .2 ) ); c0 = mix( c0, gc * vec3( 1.25, 1.9, .55 ), vColor.b ); diffuseColor.rgb = c0 * 1.25;
+     vec3 c0 = mix( so, far, gw ); c0 = mix( c0, sc * vec3( .66, .62, .56 ) * ( .78 + .34 * n1.r ) * ( 1. - .45 * uCau.z * smoothstep( uCau.x + .42, uCau.x + .1, vW.y ) ), smoothstep( .35, .65, vColor.g + ( n2.r - .5 ) * .2 ) ); c0 = mix( c0, gc * vec3( 1.25, 1.9, .55 ), vColor.b ); diffuseColor.rgb = c0 * 1.25;
      pud = smoothstep( .62, .72, n1.b * .72 + n2.r * .18 ) * ( 1. - gw * .8 ) * step( vColor.g, .3 );`);
   { const m = M.ground, f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.uniforms.uGrassC = { value: tex.grass_c }; s.uniforms.uSandC = { value: tex.sand_c }; rep(s, '#include <common>', '#include <common>\nuniform sampler2D uGrassC,uSandC;'); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', ''); }; }
   // ------- plants: wind, light through leaves
@@ -120,10 +121,11 @@ export function makeMaterials(q) {
 // People. Colour, folds and gloss come from textures: the second one holds the surface normal (red, green) and roughness (blue).
 export function personMaterial(map, msaa, nor = null) {
   const m = new THREE.MeshStandardMaterial({ map, normalMap: nor, roughness: 1, metalness: 0, alphaTest: .4, side: THREE.DoubleSide }); m.alphaToCoverage = msaa > 0; m.userData.dye = { value: new THREE.Color(1, 1, 1) }; m.userData.tone = { value: new THREE.Color(1, 1, 1) }; m.userData.gore = { value: 0 };
-  m.onBeforeCompile = s => { for (const k in U) s.uniforms[k] = U[k]; s.uniforms.dye = m.userData.dye; s.uniforms.tone = m.userData.tone; s.uniforms.gore = m.userData.gore; PRB(s); rep(s, '#include <common>', '#include <common>\nvarying vec3 vP;uniform vec3 dye,tone;uniform float uWet,uNight,gore;vec3 nTex;');
+  m.onBeforeCompile = s => { for (const k in U) s.uniforms[k] = U[k]; s.uniforms.dye = m.userData.dye; s.uniforms.tone = m.userData.tone; s.uniforms.gore = m.userData.gore; PRB(s); rep(s, '#include <common>', '#include <common>\nvarying vec3 vP;uniform vec3 dye,tone,uSkyTop;uniform float uWet,uNight,gore;vec3 nTex;');
     rep(s, '#include <map_fragment>', `#include <map_fragment>\n ${nor ? 'nTex = texture2D( normalMap, vNormalMapUv ).xyz;' : ''} { float sk = 1. - step( .3, vP.z ); diffuseColor.rgb *= mix( vec3( 1. ), dye, step( .75, vP.z ) ) * mix( vec3( 1. ), tone${nor ? '' : ' * .80'}, sk ); if( gore > .02 ) { vec2 gp = vMapUv * vec2( 27., 23. ); float gn = .5 + .25 * sin( gp.x + sin( gp.y * 1.7 ) * 1.4 ) + .25 * sin( gp.y * 1.3 + sin( gp.x * 2.1 ) * 1.2 ) + .05 * sin( gp.x * 9. ) * sin( gp.y * 8. ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .15, .011, .008 ), smoothstep( 1. - gore * .3, 1.05 - gore * .3, gn ) * .88 ); } }`); rep(s, '#include <roughnessmap_fragment>', `float roughnessFactor = mix( ${nor ? 'clamp( nTex.b, .3, 1. )' : 'max( vP.x, .1 )'}, .5, uWet * .5 * step( .3, vP.z ) );`); rep(s, '#include <metalnessmap_fragment>', 'float metalnessFactor = vP.y * .9;');
     if (nor) rep(s, '#include <normal_fragment_maps>', '{ vec3 mn; mn.xy = ( nTex.xy * 2. - 1. ) * normalScale; mn.z = sqrt( max( 1. - dot( mn.xy, mn.xy ), .05 ) ); normal = normalize( tbn * mn ); }');
-    rep(s, '#include <lights_fragment_end>', `#include <lights_fragment_end>\n { float sk = 1. - step( .3, vP.z ); reflectedLight.indirectSpecular *= mix( .7, .45, sk ); \n#if NUM_DIR_LIGHTS > 0\n float nl = dot( normal, directionalLights[ 0 ].direction ); reflectedLight.directDiffuse += sk * diffuseColor.rgb * vec3( 1., .32, .16 ) * directionalLights[ 0 ].color * smoothstep( -.35, .1, nl ) * smoothstep( .45, .0, nl ) * .045; reflectedLight.directSpecular *= mix( 1., .7, sk );\n#endif\n }`); };
+    rep(s, '#include <lights_fragment_end>', `#include <lights_fragment_end>\n { float sk = 1. - step( .3, vP.z ); reflectedLight.indirectSpecular *= mix( .7, .45, sk ); \n#if NUM_DIR_LIGHTS > 0\n float nl = dot( normal, directionalLights[ 0 ].direction ); reflectedLight.directDiffuse += sk * diffuseColor.rgb * vec3( 1., .32, .16 ) * directionalLights[ 0 ].color * smoothstep( -.35, .1, nl ) * smoothstep( .45, .0, nl ) * .045; reflectedLight.directSpecular *= mix( 1., .7, sk );
+     { vec3 vd = normalize( vViewPosition ), ld = directionalLights[ 0 ].direction; float wr = clamp( ( nl + .45 ) / 1.45, 0., 1. ) - clamp( nl, 0., 1. ); reflectedLight.directDiffuse += sk * diffuseColor.rgb * vec3( .95, .26, .13 ) * directionalLights[ 0 ].color * wr * .10; float bk = pow( clamp( dot( vd, - normalize( ld + normal * .35 ) ), 0., 1. ), 4. ); float thin = pow( 1. - clamp( dot( normal, vd ), 0., 1. ), 2. ); reflectedLight.directDiffuse += sk * vec3( .62, .10, .04 ) * directionalLights[ 0 ].color * bk * thin * .10; float fr = pow( 1. - clamp( dot( normal, vd ), 0., 1. ), 3.5 ); reflectedLight.directDiffuse += fr * pow( clamp( dot( vd, - ld ) * .5 + .5, 0., 1. ), 2.5 ) * directionalLights[ 0 ].color * ( .05 + diffuseColor.rgb * .22 ); reflectedLight.indirectDiffuse += fr * uSkyTop * .55 * ( .15 + diffuseColor.rgb ); }\n#endif\n }`); };
   m.customProgramCacheKey = () => 'person' + (msaa > 0) + !!nor; return m;
 }
 export function waterMaterial(kind) {
@@ -134,6 +136,6 @@ export function waterMaterial(kind) {
       if(uReflOn>.5){vec4 q=uReflM*vec4(vW.x,.03,vW.z,1.);vec2 uv=q.xy/q.w+N.xz*mix(.05,.09,sea);rc=textureLod(uRefl,uv,mix(.6,1.8,sea)).rgb;}
       float day=clamp(dot(uSunCol,vec3(.12)),0.,1.);vec3 deep=mix(vec3(.018,.040,.030),vec3(.006,.050,.062),sea),shal=mix(vec3(.055,.070,.038),vec3(.07,.19,.17),sea);vec3 amb=uFogC*.9+uSkyTop*.5;vec3 body=mix(shal,deep,smoothstep(0.,mix(1.2,4.,sea),vD))*(amb+uSunCol*.16*max(uSun.y,0.));
       vec3 col=mix(body,rc,clamp(F,0.,1.));vec3 H=normalize(V+uSun);float sp=pow(max(dot(N,H),0.),mix(420.,190.,sea));col+=uSunCol*sp*1.2*step(0.,uSun.y);
-      if(sea>.5){float w=sin(p.x*.32+t*1.05+sin(p.y*.035)*2.2);float n=texture2D(uNoise,p*.09+t*.01).r*.6+texture2D(uNoise,p*.31).r*.4;float line=smoothstep(.55,1.,w)*smoothstep(3.4,.5,vD);float edge=smoothstep(.55,.0,vD+.18*sin(t*.8+p.y*.05));float f=clamp(line*smoothstep(.38,.6,n)*1.2+edge*smoothstep(.3,.55,n),0.,1.);col=mix(col,(amb*.9+uSunCol*.20*max(uSun.y,.05)),f*.9);}
-      float al=mix(.93,1.,sea)*smoothstep(-.02,.22,vD);float ff=1.-exp(-uFogD*uFogD*dist*dist);col=mix(col,uFogC,ff);gl_FragColor=vec4(col,max(al,.0));}` });
+      if(sea>.5){float w=sin(p.x*.32+t*1.05+sin(p.y*.035)*2.2);float n=texture2D(uNoise,p*.09+t*.01).r*.6+texture2D(uNoise,p*.31).r*.4;float line=smoothstep(.55,1.,w)*smoothstep(3.4,.5,vD);float edge=smoothstep(.55,.0,vD+.18*sin(t*.8+p.y*.05));float f=clamp(line*smoothstep(.45,.66,n)*1.1+edge*smoothstep(.36,.58,n),0.,1.);col=mix(col,(amb*.9+uSunCol*.20*max(uSun.y,.05)),f*.9);}
+      float al=mix(.9,1.,smoothstep(mix(.5,.9,sea),mix(1.6,2.8,sea),vD))*smoothstep(-.02,.12,vD)*mix(mix(.42,.34,sea),1.,smoothstep(.1,mix(1.3,2.2,sea),vD));al=max(al,F*.9);al=max(al,sea*.9*step(.5,dot(col,vec3(.4))));float ff=1.-exp(-uFogD*uFogD*dist*dist);col=mix(col,uFogC,ff);gl_FragColor=vec4(col,max(al,.0));}` });
 }

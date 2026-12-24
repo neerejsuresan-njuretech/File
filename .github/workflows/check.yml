@@ -1,0 +1,27 @@
+# Read-only: lists recent deployments of the true-city Worker and compares pages. Changes nothing.
+name: Check deployments
+on:
+  push:
+    branches: [check-deploys]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm ci --no-audit --no-fund
+      - name: History
+        run: |
+          npx wrangler deployments list --name true-city --json > /tmp/d.json 2>/tmp/e.txt || head -c 600 /tmp/e.txt
+          jq -c '.[] | {created_on, source, by: .annotations["workers/triggered_by"], versions: [.versions[] | {v: .version_id[0:8], p: .percentage}]}' /tmp/d.json | tail -12
+          echo versions; npx wrangler versions list --name true-city --json > /tmp/v.json 2>/tmp/e.txt || head -c 600 /tmp/e.txt
+          jq -c '.[] | {id: .id[0:8], n: .number, on: .metadata.created_on, source: .metadata.source}' /tmp/v.json | tail -12
+      - name: Pages
+        run: |
+          for u in https://dozo.njuregroup.in/ https://dawn-cell-19c7.customer-service-njgroup.workers.dev/ https://true-city.customer-service-njgroup.workers.dev/ https://play.njuregroup.in/; do curl -s -m 15 -o /tmp/p.html -w "%{http_code} %{size_download} " $u; sha256sum /tmp/p.html | cut -c1-16 | tr '\n' ' '; grep -o '<title>[^<]*' /tmp/p.html | head -1 | tr '\n' ' '; echo $u; done
+          curl -s -m 15 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/domains | jq -c '.result[]? | select(.hostname | test("^(play|dozo)\\.")) | {hostname, service}'

@@ -15,9 +15,15 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           run-id: 51660126732
+          name: title
           github-token: ${{ github.token }}
           path: out
-          merge-multiple: true
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: 51663761074
+          name: fire
+          github-token: ${{ github.token }}
+          path: out
       - run: |
           ls -la out
           git checkout -q --orphan film-shots && git rm -rqf --cached . 

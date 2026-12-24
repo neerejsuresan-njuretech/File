@@ -1,0 +1,47 @@
+name: Film the trailers
+on:
+  push:
+    branches: [film]
+permissions:
+  contents: read
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        id: [kuttanad,padma,chaya,face,mall,beach,walk,bike,swim,shop,rainsuv,metro,chase,crash,fire,theyyam,kathakali,munnar,temple,plane,title]
+        f: [w,v]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm i --no-audit --no-fund --no-save playwright@1 three@0.170.0 && npx playwright install --with-deps chromium > /dev/null
+      - run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
+      - run: node film/film.mjs ${{ matrix.id }} ${{ matrix.f }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.f }}-${{ matrix.id }}
+          path: out
+          retention-days: 3
+  gather:
+    needs: shot
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          path: got
+          merge-multiple: true
+      - run: |
+          ls -la got/*
+          git checkout -q --orphan film-shots && git rm -rqf --cached .
+          git add -f got
+          git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Trailer shots"
+          git push -qf origin film-shots

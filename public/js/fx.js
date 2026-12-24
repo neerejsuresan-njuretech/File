@@ -13,7 +13,7 @@ export function softShadows(level) {
 }
 export const CAUSTIC = `
  float caustic( vec2 p, float t ) { vec2 q = mod( p, 6.2831853 ) - 250., i = q; float c = 1.; for( int n = 0; n < 4; n ++ ) { float s = t * ( 1. - 3.5 / float( n + 1 ) ); i = q + vec2( cos( s - i.x ) + sin( s + i.y ), sin( s - i.y ) + cos( s + i.x ) ); c += 1. / length( vec2( q.x / ( sin( i.x + s ) / .005 ), q.y / ( cos( i.y + s ) / .005 ) ) ); } c = 1.17 - pow( c / 4., 1.4 ); return pow( abs( c ), 8. ); }`;
-const FINE = /^std|^plain|^metal|^sheet|^road|^bark|^hedge/, RIM = { person: 1, paint: .5, busPaint: .4, misc: .35 };
+const FINE = /^std|^plain|^metal|^sheet|^road|^bark|^hedge/, RIM = { person: 1, paint: .26, busPaint: .26, misc: .35 };
 // called for every surface after its own edits
 export function finish(s, key, level) {
   const F = s.fragmentShader, put = (a, b) => { s.fragmentShader = s.fragmentShader.replace(a, () => b); }; if (!F.includes('#include <lights_fragment_end>')) return;

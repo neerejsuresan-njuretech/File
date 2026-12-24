@@ -7,8 +7,8 @@ const D3 = new THREE.Object3D(), M4 = new THREE.Matrix4(), M5 = new THREE.Matrix
 const pick = a => a[Math.floor(Math.random() * a.length)], Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), Q3 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), AX = new THREE.Vector3(1, 0, 0);
 // turn compressed model data into plain floats with the node transform applied
 export function bake(mesh) { mesh.updateWorldMatrix(true, false); const g = new THREE.BufferGeometry(), s = mesh.geometry; for (const k in s.attributes) { const a = s.attributes[k], n = a.itemSize, o = new Float32Array(a.count * n); for (let i = 0; i < a.count; i++) for (let j = 0; j < n; j++) o[i * n + j] = a.getComponent(i, j); g.setAttribute(k, new THREE.BufferAttribute(o, n)); } if (s.index) g.setIndex(s.index.clone()); g.applyMatrix4(mesh.matrixWorld); return g; }
-const COLORS = { auto: ['#0d0d0f'], scooter: ['#8c1d22', '#1d3f7a', '#e8e8e4', '#1a1a1c', '#3f7f6a'], saloon: ['#e9ebec', '#8d9398', '#151619', '#7c1016', '#1c3a63', '#c9c3b4'], suv: ['#eceeee', '#17181b', '#22364a', '#5a1a16', '#6c7168'], bus: ['#a80f16', '#d9251c', '#e9edf0', '#2c8f45', '#2f86c9', '#6d1230'], truck: ['#d9822b', '#b32a1f', '#1f5fa8'], van: ['#ecebe5', '#b9c0c4', '#e4ddc8'], danfo: ['#e9e6dc', '#c9ced2'], bike: ['#121214', '#4a0f12', '#1c2f24', '#24262b'] };
-const CAP = { auto: 16, scooter: 14, saloon: 14, suv: 8, bus: 9, truck: 5, van: 7, danfo: 6, bike: 14 };
+const COLORS = { auto: ['#0d0d0f'], scooter: ['#8c1d22', '#1d3f7a', '#e8e8e4', '#1a1a1c', '#3f7f6a'], saloon: ['#e9ebec', '#8d9398', '#151619', '#7c1016', '#1c3a63', '#c9c3b4'], suv: ['#eceeee', '#17181b', '#22364a', '#5a1a16', '#6c7168'], bus: ['#a80f16', '#d9251c', '#e9edf0', '#2c8f45', '#2f86c9', '#6d1230'], fire: ['#b1120f'], truck: ['#d9822b', '#b32a1f', '#1f5fa8'], van: ['#ecebe5', '#b9c0c4', '#e4ddc8'], danfo: ['#e9e6dc', '#c9ced2'], bike: ['#121214', '#4a0f12', '#1c2f24', '#24262b'] };
+const CAP = { auto: 16, scooter: 14, saloon: 14, suv: 8, bus: 9, fire: 2, truck: 5, van: 7, danfo: 6, bike: 14 };
 // top speed and pull in m/s, brakes, tyre grip, steering lock at walking pace and at speed, wheelbase, spring stiffness and how far the body leans and dives
 export const SPEC = {
   auto: { top: 15, acc: 4.2, brk: 8, grip: 6.2, lock: .82, hi: .13, wb: 1.9, k: 52, lean: .017, dive: .008, name: 'Auto-rickshaw', seat: 0, pose: 'ride', eng: 62 },
@@ -18,6 +18,7 @@ export const SPEC = {
   suv: { top: 47, acc: 5.2, brk: 12, grip: 8.4, lock: .6, hi: .075, wb: 2.75, k: 48, lean: .0135, dive: .0066, name: 'SUV', pose: 'drive', eng: 40 },
   bus: { top: 24, acc: 2.5, brk: 7.2, grip: 5.6, lock: .74, hi: .07, wb: 6, k: 26, lean: .0125, dive: .0045, name: 'Bus', eng: 28 },
   truck: { top: 24, acc: 2.4, brk: 7, grip: 5.6, lock: .7, hi: .07, wb: 4.2, k: 30, lean: .012, dive: .0055, name: 'Lorry', eng: 30 },
+  fire: { top: 29, acc: 3.2, brk: 8, grip: 6, lock: .7, hi: .07, wb: 4.2, k: 34, lean: .011, dive: .005, name: 'Fire engine', eng: 30 },
   van: { top: 30, acc: 3.7, brk: 10, grip: 7.8, lock: .64, hi: .085, wb: 2.35, k: 58, lean: .013, dive: .0062, name: 'Van', eng: 44 },
   danfo: { top: 31, acc: 3.3, brk: 9.5, grip: 7.2, lock: .64, hi: .08, wb: 2.97, k: 46, lean: .0125, dive: .0055, name: 'Traveller', eng: 40 }
 };

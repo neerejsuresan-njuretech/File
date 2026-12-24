@@ -12,13 +12,16 @@ A living Kerala in the browser, by Njure Entertainments. This folder is the whol
 
 ## Put it online
 
-1. Sign in to the Cloudflare account that holds **njuregroup.in**.
-2. Open **Workers & Pages**, then **Create application**, and import this GitHub repository.
-3. Keep the name `true-city`, leave the build command empty, keep the deploy command `npx wrangler deploy`, and deploy.
+Every change pushed to `main` is deployed by `.github/workflows/deploy.yml`. It needs two repository secrets, added under **Settings**, **Secrets and variables**, **Actions**:
 
-The first deploy creates the player database, turns on the AI replies and attaches **play.njuregroup.in**. The certificate can take a few minutes. After that, every change pushed to this repository goes online by itself.
+| Secret | Value |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | A Cloudflare API token made from the **Edit Cloudflare Workers** template, limited to the account and to njuregroup.in |
+| `CLOUDFLARE_ACCOUNT_ID` | The ID of the Cloudflare account that holds njuregroup.in |
 
-If only the address step fails, open the `true-city` Worker, then **Settings**, **Domains & Routes**, **Add**, **Custom Domain**, and enter `play.njuregroup.in`.
+Never put the token in a file, a chat or an issue. To deploy without a change, open **Actions**, pick the workflow and choose **Run workflow**.
+
+The first deploy creates the player database, turns on the AI replies and attaches **play.njuregroup.in**.
 
 ## Limits on Cloudflare's free plan
 

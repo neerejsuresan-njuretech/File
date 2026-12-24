@@ -1,0 +1,19 @@
+name: Real Kerala roads
+on:
+  push:
+    branches: [kerala-roads]
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          pip install -q osmium numpy pillow
+          sudo apt-get install -y -q osmium-tool > /dev/null
+          curl -fsSL -A 'TrueCity map build (github.com/neerejsuresan-njuretech/File)' -o south.pbf https://download.geofabrik.de/asia/india/southern-zone-latest.osm.pbf
+          ls -la south.pbf; osmium extract -b 74.7,8.1,77.6,12.95 -s complete_ways south.pbf -o k.pbf; ls -la k.pbf; DATE=$(date -u +%F) python extract.py k.pbf
+      - run: |
+          git config user.name Claude; git config user.email noreply@anthropic.com; git checkout --orphan kerala-data; git rm -rfq --cached .; mkdir -p map; mv out/* map/; git add map; git commit -qm "Kerala roads, buildings and places from OpenStreetMap"; git push -f origin kerala-data

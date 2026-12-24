@@ -12,14 +12,14 @@ const CAP = { auto: 16, scooter: 14, saloon: 14, suv: 8, bus: 9, truck: 5, van: 
 // top speed and pull in m/s, brakes, tyre grip, steering lock at walking pace and at speed, wheelbase, spring stiffness and how far the body leans and dives
 export const SPEC = {
   auto: { top: 15, acc: 4.2, brk: 8, grip: 6.2, lock: .82, hi: .13, wb: 1.9, k: 52, lean: .017, dive: .008, name: 'Auto-rickshaw', seat: 0, pose: 'ride', eng: 62 },
-  scooter: { top: 22, acc: 5.6, brk: 8.5, grip: 7.6, lock: .7, hi: .09, wb: 1.42, k: 60, lean: .078, dive: .009, name: 'Scooter', pose: 'ride', eng: 78 },
-  bike: { top: 34, acc: 8.4, brk: 10.5, grip: 8.8, lock: .62, hi: .075, wb: 1.48, k: 46, lean: .082, dive: .013, name: 'Adventure bike', pose: 'ride', eng: 36 },
-  saloon: { top: 41, acc: 6.6, brk: 12.5, grip: 9.4, lock: .62, hi: .085, wb: 2.45, k: 84, lean: .0085, dive: .0046, name: 'Hatchback', pose: 'drive', eng: 48 },
-  suv: { top: 47, acc: 7.0, brk: 12, grip: 8.4, lock: .6, hi: .075, wb: 2.75, k: 48, lean: .0135, dive: .0066, name: 'SUV', pose: 'drive', eng: 40 },
+  scooter: { top: 22, acc: 4.2, brk: 8.5, grip: 7.6, lock: .7, hi: .09, wb: 1.42, k: 60, lean: .078, dive: .009, name: 'Scooter', pose: 'ride', eng: 78 },
+  bike: { top: 34, acc: 6.4, brk: 10.5, grip: 8.8, lock: .62, hi: .075, wb: 1.48, k: 46, lean: .082, dive: .013, name: 'Adventure bike', pose: 'ride', eng: 36 },
+  saloon: { top: 41, acc: 4.9, brk: 12.5, grip: 9.4, lock: .62, hi: .085, wb: 2.45, k: 84, lean: .0085, dive: .0046, name: 'Hatchback', pose: 'drive', eng: 48 },
+  suv: { top: 47, acc: 5.2, brk: 12, grip: 8.4, lock: .6, hi: .075, wb: 2.75, k: 48, lean: .0135, dive: .0066, name: 'SUV', pose: 'drive', eng: 40 },
   bus: { top: 24, acc: 2.5, brk: 7.2, grip: 5.6, lock: .74, hi: .07, wb: 6, k: 26, lean: .0125, dive: .0045, name: 'Bus', eng: 28 },
   truck: { top: 24, acc: 2.4, brk: 7, grip: 5.6, lock: .7, hi: .07, wb: 4.2, k: 30, lean: .012, dive: .0055, name: 'Lorry', eng: 30 },
-  van: { top: 30, acc: 4.6, brk: 10, grip: 7.8, lock: .64, hi: .085, wb: 2.35, k: 58, lean: .013, dive: .0062, name: 'Van', eng: 44 },
-  danfo: { top: 31, acc: 4.2, brk: 9.5, grip: 7.2, lock: .64, hi: .08, wb: 2.97, k: 46, lean: .0125, dive: .0055, name: 'Traveller', eng: 40 }
+  van: { top: 30, acc: 3.7, brk: 10, grip: 7.8, lock: .64, hi: .085, wb: 2.35, k: 58, lean: .013, dive: .0062, name: 'Van', eng: 44 },
+  danfo: { top: 31, acc: 3.3, brk: 9.5, grip: 7.2, lock: .64, hi: .08, wb: 2.97, k: 46, lean: .0125, dive: .0055, name: 'Traveller', eng: 40 }
 };
 export class Fleet {
   constructor(scene, gltf, meta, M, q) {

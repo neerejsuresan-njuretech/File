@@ -1,0 +1,10 @@
+{
+  "note": "Every advertising space in the game reads this list: roadside hoardings and mall screens. One entry is one poster. Give 'image' a file in /ads (1024x512) to show a partner's own artwork, or leave it out and the words are set for you. 'from' and 'to' (YYYY-MM-DD) switch it on and off by itself. 'where' can be 'road', 'mall' or both.",
+  "ads": [
+    { "id": "truecity", "brand": "TRUE CITY", "line": "Every street has a twin", "ml": "ഓരോ തെരുവിനും ഒരു ഇരട്ട", "bg": ["#3a1430", "#e8742c"], "fg": "#fff3d6", "art": "sun", "where": ["road", "mall"] },
+    { "id": "dozo", "brand": "DoZo", "line": "Do more with Dozo", "ml": "", "bg": ["#0e3b2e", "#1f8a5f"], "fg": "#f4fff2", "art": "path", "where": ["road", "mall"] },
+    { "id": "scribbleit", "brand": "ScribbleIT", "line": "Write it down. Make it real.", "ml": "", "bg": ["#1b2350", "#4b5ed6"], "fg": "#ffffff", "art": "scribble", "where": ["road", "mall"] },
+    { "id": "njure", "brand": "NJURE GROUP", "line": "Made in Kerala", "ml": "കേരളത്തിൽ നിന്ന്", "bg": ["#101015", "#46305f"], "fg": "#ffd45a", "art": "rings", "where": ["road", "mall"] },
+    { "id": "space", "brand": "YOUR BRAND HERE", "line": "Advertise in True City", "ml": "നിങ്ങളുടെ പരസ്യം ഇവിടെ", "bg": ["#e9e2cf", "#c9bfa3"], "fg": "#23201a", "art": "frame", "where": ["road", "mall"] }
+  ]
+}

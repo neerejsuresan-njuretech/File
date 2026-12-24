@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { adMaterials } from './ads.js';
 import { busPaint } from './bus.js';
 import { relief } from './relief.js';
 import { U } from './util.js';
@@ -55,11 +56,21 @@ export function makeMaterials(q) {
   M.sheet = use(new S({ ...V, roughness: .42, metalness: .35, side: THREE.DoubleSide }), 'sheet', s => { weather(.7)(s); rep(s, '#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n { float a = vUvS.x * 31.4; vec3 t = normalize( dFdx( vW ) * dFdy( vUvS.y ) - dFdy( vW ) * dFdx( vUvS.y ) + 1e-6 ); normal = normalize( normal + ( viewMatrix * vec4( t, 0. ) ).xyz * cos( a ) * .55 * ( 1. - smoothstep( .5, 1.9, fwidth( a ) ) ) ); }`); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vUvS;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUvS=uv;'); rep(s, '#include <common>', '#include <common>\nvarying vec2 vUvS;'); });
   M.shutter = use(new S({ ...V, roughness: .45, metalness: .5 }), 'shutter', s => { weather(.8)(s); rep(s, '#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n normal = normalize( normal + ( viewMatrix * vec4( 0., 1., 0., 0. ) ).xyz * cos( vW.y * 78.5 ) * .7 * exp( -length( vViewPosition ) * .03 ) );`); });
   // window glass: dark and reflective by day, some rooms lit at night (vertex colour r = lit, g/b = tint)
-  M.glass = use(new S({ ...V, color: 0xffffff, roughness: .06, metalness: 0, envMapIntensity: 1.5 }), 'glass', s => {
-    rep(s, '#include <color_fragment>', `float lit = vColor.r; float cur = smoothstep( .35, .65, texture2D( uGrime, vec2( ( vW.x + vW.z ) * .5, vW.y * .1 ) ).g ); diffuseColor.rgb = mix( vec3( .012, .018, .022 ), vec3( .10, .09, .075 ), cur * .55 );`);
-    rep(s, '#include <emissivemap_fragment>', `totalEmissiveRadiance += step( .5, lit ) * uNight * mix( vec3( 1.25, .72, .30 ), vec3( .70, .86, 1.05 ), vColor.g ) * ( .28 + .55 * cur ) * ( .4 + .6 * vColor.b );`);
+  // behind it there is a real room, worked out from the angle you look at it: back wall, side walls, floor, ceiling light, curtains, a cupboard
+  M.glass = use(new S({ ...V, color: 0xffffff, roughness: .05, metalness: 0, envMapIntensity: 1.7 }), 'glass', s => {
+    rep(s, '#include <common>', `#include <common>
+float gH( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); } vec3 gRoom = vec3( 0. ), gBase = vec3( 0. );
+void room( float lit ) { vec3 N = normalize( vWN ), V = normalize( vW - cameraPosition ), T = normalize( vec3( N.z, 0., -N.x ) + 1e-5 ); float far = smoothstep( 45., 110., length( vW - cameraPosition ) );
+ vec3 R = vec3( 3.7, 3.2, 4.2 ); vec3 q = vec3( dot( vW, T ), vW.y - .12, 0. ); vec2 id = floor( q.xy / R.xy ); float face = floor( dot( vW, N ) * .5 + .5 ); vec2 k = id + face * 17.; float h1 = gH( k ), h2 = gH( k + 3.7 ), h3 = gH( k + 9.1 ); vec3 p = vec3( q.xy - id * R.xy, 0. ), d = vec3( dot( V, T ), V.y, max( -dot( V, N ), .02 ) );
+ vec3 e = vec3( d.x > 0. ? R.x : 0., d.y > 0. ? R.y : 0., R.z ), t3 = ( e - p ) / ( d + vec3( 1e-5 ) ); float t = min( t3.x, min( t3.y, t3.z ) ); vec3 h = p + d * t; vec3 wall = mix( vec3( .74, .68, .56 ), mix( vec3( .50, .64, .62 ), vec3( .76, .55, .48 ), h3 ), h2 ); vec3 c; if ( t == t3.z ) { c = wall; float w = step( abs( h.x - R.x * ( .3 + .4 * h1 ) ), .55 ) * step( h.y, 2.05 ); c = mix( c, vec3( .20, .11, .06 ), w * .85 ); float f = step( abs( h.x - R.x * ( .85 - .5 * h1 ) ), .38 ) * step( abs( h.y - 1.75 ), .26 ); c = mix( c, vec3( .16 + .5 * h3, .30, .5 * h2 ), f * .8 ); } else if ( t == t3.y ) { c = d.y > 0. ? vec3( .82, .81, .77 ) : vec3( .30, .22, .17 ) * ( .8 + .4 * step( .5, fract( h.x * 1.6 ) ) ); } else c = wall * .82;
+ float tb = 1.7 / d.z; vec3 b = p + d * tb; if ( tb < t && b.y < .85 + .3 * h2 && abs( b.x - R.x * .5 ) < 1.1 ) { c = mix( vec3( .24, .13, .07 ), vec3( .16, .22, .34 ), step( .5, h1 ) ) * ( .7 + .5 * b.y ); h = b; }
+ float lamp = 1. / ( 1. + .22 * dot( h - vec3( R.x * .5, R.y - .3, 1.9 ), h - vec3( R.x * .5, R.y - .3, 1.9 ) ) ); vec3 day = c * ( .30 * exp( -h.z * .55 ) + .035 ), nit = c * lamp * 1.5; float g = t == t3.y && d.y > 0. ? smoothstep( .42, .3, length( h.xz - vec2( R.x * .5, 1.9 ) ) ) : 0.; nit += g * 3.;
+ float cu = q.x - id.x * R.x, w = mix( .25, 1.45, h3 ); float cur = ( smoothstep( w, w - .05, cu ) + smoothstep( R.x - w, R.x - w + .05, cu ) ) * step( .28, h2 ); vec3 cc = mix( vec3( .72, .62, .46 ), vec3( .45, .52, .50 ), h1 ) * ( .72 + .28 * sin( cu * 34. + sin( vW.y * 1.7 ) * .6 ) ); day = mix( day, cc * .16, min( cur, 1. ) ); nit = mix( nit, cc * .62, min( cur, 1. ) ); day = mix( day, vec3( .035, .04, .045 ), far ); nit = mix( nit, vec3( .42 ) * ( .7 + .6 * h1 ), far ); gBase = day; gRoom = nit; }`);
+    rep(s, '#include <color_fragment>', `${use.level > 0 ? 'room( vColor.r );' : 'gBase = vec3( .03, .038, .044 ); gRoom = vec3( .4 );'} diffuseColor.rgb = gBase;`);
+    rep(s, '#include <emissivemap_fragment>', `totalEmissiveRadiance += step( .5, vColor.r ) * uNight * mix( vec3( 1.25, .78, .40 ), vec3( .78, .92, 1.08 ), vColor.g ) * gRoom * ( .45 + .75 * vColor.b );`);
   });
   M.shelf = use(new S({ map: null, roughness: .7 }), 'shelf', weather(.05, '.06 + uNight * .85')); M.sign = use(new S({ map: null, roughness: .38, side: THREE.DoubleSide }), 'sign', weather(.22, 'uNight * .95')); M.board = use(new S({ map: null, roughness: .5, side: THREE.DoubleSide }), 'board', weather(.2, 'uNight * .75'));
+  M.gold = use(new S({ ...V, color: 0xffb43c, roughness: .24, metalness: 1, envMapIntensity: 1.5 }), 'gold', weather(.12)); M.copper = use(new S({ ...V, color: 0xa4542a, roughness: .42, metalness: .75 }), 'copper', weather(.5)); adMaterials(M, use);
   // lamps and screens indoors shine by day too
   M.glow = use(new S({ ...V, color: 0, emissive: 0xffffff, emissiveIntensity: 1 }), 'glow', s => rep(s, '#include <emissivemap_fragment>', 'totalEmissiveRadiance = vColor * ( 4.2 - uNight * 1.6 );'));
   M.lamp = use(new S({ ...V, color: 0, emissive: 0xffffff, emissiveIntensity: 1 }), 'lamp', s => rep(s, '#include <emissivemap_fragment>', 'totalEmissiveRadiance = vColor * ( .35 + uNight * 9. );'));

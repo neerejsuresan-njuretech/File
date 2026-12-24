@@ -1,0 +1,10 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), camera=(), microphone=(), payment=()
+/art/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/photos/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/lib/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>True City: The Mirror World</title>
+<meta name="description" content="A living Kerala in your browser. Walk and drive through 49 towns, talk to people in Malayalam, rent a home, open a shop, and play with friends. Free, no download. By Njure Entertainments.">
+<link rel="canonical" href="https://play.njuregroup.in/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://play.njuregroup.in/"><meta property="og:title" content="True City: The Mirror World"><meta property="og:description" content="A living Kerala in your browser. Walk and drive through 49 towns, talk to people in Malayalam, rent a home, open a shop, and play with friends. Free, no download. By Njure Entertainments."><meta property="og:image" content="https://play.njuregroup.in/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="site.webmanifest"><meta name="theme-color" content="#1b1024"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="True City">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+@font-face{font-family:"TC Sign";src:url(assets/barlow-condensed-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:"TC Sign";src:url(assets/barlow-condensed-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:"TC Text";src:url(assets/barlow-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:"TC Text";src:url(assets/barlow-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:"TC Malayalam";src:url(assets/noto-sans-malayalam-malayalam-700-normal.woff2);font-weight:700}
+:root{color-scheme:dark;--ink:#fff;--yel:#ffc526;--grn:#3ddc84;--panel:#12181a;--line:#ffffff24;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#0b1214;color:var(--ink);font:500 16px/1.4 "TC Text",system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+h1,h2,h3,.hd{font-family:"TC Sign","Arial Narrow",sans-serif;font-weight:700;margin:0;line-height:1.05}
+.ml{font-family:"TC Malayalam","Noto Sans Malayalam","Nirmala UI",sans-serif;font-weight:700}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Game view"></canvas>
+
+<style>
+#title{position:fixed;inset:0;z-index:20;background:#f2e8d2;transition:opacity .6s;overflow:hidden;--g:max(8px,.9vmin);--in:#1b1024}
+#title.off{opacity:0;pointer-events:none}
+#title h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.comic{position:absolute;inset:calc(var(--g)*1.6 + var(--st)) calc(var(--g)*1.6 + var(--sr)) calc(var(--g)*1.6 + var(--sb)) calc(var(--g)*1.6 + var(--sl));display:grid;gap:0;grid-template-columns:57% 22% 21%;grid-template-rows:47% 15% 38%}
+.pn{position:relative;margin:0;background:var(--in);clip-path:var(--c);animation:pn .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*70ms)}
+.pn img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:cover;object-position:var(--p,50% 50%);clip-path:var(--c)}
+@keyframes pn{from{opacity:0;transform:translateY(26px)}}@media(prefers-reduced-motion:reduce){.pn{animation:none}}
+.p1{grid-area:1/1/3/2;--c:polygon(0 0,99.2% 0,96.5% 93%,0 98.6%)}.p2{grid-area:1/2;--c:polygon(3% 0,97.5% 0,93.5% 97%,-3% 97%)}.p3{grid-area:1/3;--c:polygon(3% 0,100% 0,100% 97%,-1% 97%)}
+.p4{grid-area:2/2/4/4;--c:polygon(-1% 1.5%,100% 1.5%,100% 55%,-2.5% 64%);--p:50% 40%}.p5{grid-area:3/2/4/4;--c:polygon(-1.5% 40%,100% 27.5%,100% 100%,0 100%);--p:60% 80%}
+.pc{grid-area:3/1;background:var(--in);color:#fff;clip-path:polygon(0 3.4%,96.3% -2%,98.6% 100%,0 100%);padding:clamp(16px,4.2vh,44px) 7% clamp(12px,3vh,30px) clamp(18px,2.6vw,48px);display:flex;flex-direction:column;justify-content:center;min-height:0}
+@media(max-aspect-ratio:1/1){.comic{grid-template-columns:50% 50%;grid-template-rows:minmax(0,36fr) minmax(0,25fr) auto minmax(0,16fr)}.p1{grid-area:1/1/2/3;--c:polygon(0 0,100% 0,100% 92%,0 98.4%)}.p2{grid-area:2/1;--c:polygon(0 1.5%,97.5% -5%,93% 94%,0 98%)}.p3{grid-area:2/2;--c:polygon(3% -5%,100% -9%,100% 90%,-2% 94%)}.pc{grid-area:3/1/4/3;clip-path:polygon(0 2%,100% -3%,100% 98%,0 100%);padding:26px 22px 20px}.p4{grid-area:4/1/5/3;--c:polygon(0 5%,100% 0,100% 100%,0 100%)}.p5{display:none}}
+#title p{max-width:56ch;margin:0 0 clamp(10px,2vh,18px);color:#efe6f2;font-size:clamp(15px,1.25vw,19px);text-wrap:pretty}
+#title .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.cta{min-height:58px;padding:0 34px;background:#f7c52c;color:#b5202c;font:700 32px/1 "TC Sign",sans-serif;text-transform:uppercase;letter-spacing:.02em;clip-path:polygon(0 8%,100% 0,97.5% 94%,2.5% 100%)}
+.cta[disabled]{background:#ffffff2b;color:#fff;cursor:default}
+.ghost{min-height:54px;padding:0 20px;border-radius:6px;background:#0009;border:1px solid #ffffff50;font:600 21px/1 "TC Sign",sans-serif}
+#bar{height:4px;background:#ffffff2b;border-radius:2px;margin:0 0 16px;max-width:420px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--yel);transition:width .25s}
+#title claude-share{--claude-height:54px;--claude-radius:6px;--claude-background:#0009;--claude-color:#fff}#title small{display:block;margin-top:clamp(8px,1.6vh,16px);font-size:13px;color:#cbbfd2}
+</style>
+<section id="title">
+  <h1>True City: The Mirror World</h1>
+  <div class="comic">
+  <figure class="pn p1" style="--i:0"><img src="art/logo.webp" alt="True City, The Mirror World"></figure>
+  <figure class="pn p2" style="--i:1"><img src="art/hero.webp" alt=""></figure>
+  <figure class="pn p3" style="--i:2"><img src="art/auto.webp" alt=""></figure>
+  <figure class="pn p4" style="--i:3"><img src="art/neon.webp" alt=""></figure>
+  <figure class="pn p5" style="--i:4"><img src="art/street.webp" alt=""></figure>
+  <div class="pc"><p id="tagline">Every street has a twin. Walk it, work in it, rent a home, open a shop, and live under the same sun that is over the real place right now.</p>
+  <div id="bar"><i></i></div>
+  <div class="row"><button class="cta" id="play" disabled>Loading</button><button class="ghost" id="pickTown" disabled>Choose a town</button><claude-share></claude-share></div>
+  <small id="load">Njure Entertainments prototype</small></div></div>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5;text-shadow:0 1px 3px #000c,0 0 14px #0006}
+#hud .tr{position:absolute;top:calc(14px + var(--st));right:calc(18px + var(--sr));text-align:right}
+#clock{font:700 clamp(30px,4vw,46px)/1 "TC Sign",sans-serif;font-variant-numeric:tabular-nums}
+#place{font:600 clamp(18px,2vw,24px)/1.15 "TC Sign",sans-serif}#place .ml{font-size:.78em;margin-left:6px}
+#wx{font-size:14px;color:#edf2f0}
+#cash{font:700 clamp(24px,3vw,34px)/1.1 "TC Sign",sans-serif;color:#8ff0b5;font-variant-numeric:tabular-nums}
+#mapwrap{position:absolute;left:calc(18px + var(--sl));bottom:calc(18px + var(--sb));width:var(--mm,196px)}
+#mini{display:block;width:100%;aspect-ratio:1.35;border-radius:6px;border:2px solid #000a;background:#22302c;pointer-events:auto;cursor:pointer}
+.stat{height:7px;margin-top:5px;background:#000a;border-radius:3px;overflow:hidden;display:flex}.stat i{display:block;height:100%;width:80%;border-radius:3px}
+#sHealth{background:#ff4d4d}#sHunger{background:#ff8a3d}#sEnergy{background:#4cc3ff}
+#speed{position:absolute;right:calc(20px + var(--sr));bottom:calc(20px + var(--sb));text-align:right;font:700 60px/.85 "TC Sign",sans-serif;font-variant-numeric:tabular-nums}#speed small{display:block;font-size:19px;line-height:1.3}
+#obj{position:absolute;left:50%;bottom:calc(26px + var(--sb));transform:translateX(-50%);max-width:min(560px,52vw);text-align:center;font:600 22px/1.2 "TC Sign",sans-serif}#obj b{color:var(--yel)}
+#tip{position:absolute;left:50%;bottom:25%;transform:translateX(-50%);background:#000b;border-radius:6px;padding:9px 16px;font:600 20px/1.2 "TC Sign",sans-serif;text-align:center;text-shadow:none;pointer-events:auto}
+#tip kbd{font:inherit;background:#fff;color:#111;border-radius:4px;padding:0 8px;margin-right:8px}
+#tip2{position:absolute;left:50%;bottom:calc(25% - 50px);transform:translateX(-50%);background:#5a120dd9;border-radius:6px;padding:8px 15px;font:600 19px/1.2 "TC Sign",sans-serif;text-shadow:none;pointer-events:auto;white-space:nowrap}body:has(#grab:not([hidden])) #tip{visibility:hidden}.li>span:first-child{min-width:0}.li>span:last-child:not(:first-child){flex:none}#tip2 kbd{font:inherit;background:#fff;color:#111;border-radius:4px;padding:0 8px;margin-right:8px}
+#stars{display:flex;gap:3px;justify-content:flex-end;margin-bottom:4px}#stars svg{width:clamp(22px,2.4vw,30px);fill:#0008;stroke:#fff9;stroke-width:1.4}#stars .on{fill:var(--yel);stroke:#3a2a00}#stars.lost .on{animation:bl 1s steps(2) infinite}@keyframes bl{50%{fill:#0008}}
+#aim{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid #fffd;border-radius:50%;box-shadow:0 0 0 1px #0008,inset 0 0 0 1px #0008}#aim::after{content:"";position:absolute;inset:9px;background:#fff;border-radius:50%}
+#grab{position:absolute;left:50%;top:58%;transform:translateX(-50%);width:min(280px,60vw);height:26px;background:#000b;border-radius:5px;overflow:hidden;text-align:center}#grab i{position:absolute;inset:0 auto 0 0;background:#2f6bff}#grab span{position:relative;font:600 18px/26px "TC Sign",sans-serif}
+#hurt{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,#a0000000 45%,#a00000d0)}
+.jail #mini,.jail #mapwrap .stat[title=Hunger]{display:none}
+#toast{position:absolute;left:50%;top:calc(16% + var(--st));transform:translateX(-50%);text-align:center;font:700 clamp(28px,5vw,54px)/1 "TC Sign",sans-serif;transition:opacity .5s;opacity:0;width:90vw}#toast small{display:block;font:500 18px/1.35 "TC Text",sans-serif;margin-top:8px}
+.say{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#141414;padding:7px 12px;border-radius:8px;font-weight:600;line-height:1.25;text-shadow:none;width:max-content;max-width:min(250px,60vw);overflow-wrap:anywhere;font-family:"TC Text","Noto Sans Malayalam","Malayalam Sangam MN","Nirmala UI",system-ui,sans-serif}.say small,.log small{display:block;font-weight:500;font-size:13px;color:#4c5552;margin-top:1px}.log small{color:#c9d6d3}.log .me small{color:#3a3320}
+.tag{position:absolute;transform:translate(-50%,-100%);background:#0b1214c0;color:#fff;padding:1px 9px;border-radius:5px;font:600 16px/1.35 "TC Sign",sans-serif;text-shadow:none;white-space:nowrap}
+#cred{position:absolute;left:calc(16px + var(--sl));bottom:calc(12px + var(--sb));color:#fff;font-size:13px;pointer-events:auto;max-width:min(420px,60vw)}.photo #mini{display:none}.photo #mapwrap{bottom:calc(44px + var(--sb));width:120px}.istouch.photo #mapwrap{top:calc(122px + var(--st));bottom:auto}
+#log{position:absolute;left:calc(18px + var(--sl));bottom:calc(210px + var(--sb));width:min(330px,56vw);font-size:15px;line-height:1.3}#log p{margin:5px 0 0;overflow-wrap:anywhere}.photo #log{bottom:calc(88px + var(--sb))}.istouch #log{bottom:auto;top:calc(196px + var(--st))}
+#chat{position:fixed;left:50%;bottom:calc(20px + var(--sb));transform:translateX(-50%);z-index:9;width:min(600px,calc(100vw - 24px));display:flex;gap:8px;background:#0b1214ee;border-radius:12px;padding:10px}
+#chat input,.sayf input,#pn,#bn{flex:1;width:100%;min-height:44px;font:inherit;font-size:16px;padding:0 12px;border-radius:8px;border:1px solid #ffffff40;background:#0f262b;color:#fff;user-select:text;-webkit-user-select:text}.chatting #obj,.chatting #tip,.chatting #speed{visibility:hidden}.chatting.istouch #btns{visibility:hidden}
+#net{font-size:13px;color:#dfe9e5}
+#touch{position:fixed;inset:0;z-index:6;pointer-events:none}
+#stick{position:absolute;width:128px;height:128px;margin:-64px;border-radius:50%;border:2px solid #ffffff70;background:#0003}#stick i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#ffffffb8}
+#btns{position:absolute;right:calc(18px + var(--sr));bottom:calc(24px + var(--sb));display:grid;grid-template-columns:repeat(2,66px);gap:12px;justify-items:center}
+.drive #tKick,.drive #tBlock,.drive #tHit,.foot #tHorn,.plain #tHorn,.plain #tKick,.plain #tBlock,.plain #tHit{display:none}#btns.foot{grid-template-columns:repeat(3,62px)}#btns.foot button{width:62px;height:62px;font-size:16px}#wpn{border-color:var(--yel)!important}#bGive{background:#1d4fbfd9!important}
+#btns button,#tools button{pointer-events:auto;width:66px;height:66px;border-radius:50%;background:#0b1214a6;border:2px solid #ffffff66;font:700 17px/1 "TC Sign",sans-serif;touch-action:none}
+#btns button.on,#btns button:active{background:var(--yel);color:#111;border-color:var(--yel)}
+#tools{position:absolute;left:calc(16px + var(--sl));top:calc(12px + var(--st));display:flex;gap:10px;z-index:7;pointer-events:auto}
+#tools button{width:auto;min-width:48px;height:46px;padding:0 13px;border-radius:8px;border-width:1px;font-size:18px;font-weight:600}
+.istouch #speed{right:calc(180px + var(--sr))}.istouch #mapwrap{bottom:auto;top:calc(70px + var(--st));--mm:132px}.istouch #obj{max-width:min(420px,46vw);font-size:18px}
+@media(max-width:700px){#hud .tr{max-width:37vw}#tools button{padding:0 11px;font-size:17px}#tools{flex-wrap:wrap;max-width:58vw;gap:8px!important}.istouch #mapwrap{top:calc(122px + var(--st))}.istouch.photo #mapwrap{top:calc(176px + var(--st))}.istouch #log{top:calc(250px + var(--st))}.istouch #wpn,.istouch #bGive{position:fixed;right:calc(18px + var(--sr));bottom:calc(186px + var(--sb))}.istouch #bGive{right:calc(112px + var(--sr))}.istouch #tip2{bottom:calc(36% - 48px)}.istouch:has(#tip2:not([hidden])) #obj{visibility:hidden}#chat{flex-wrap:wrap}#chat input{flex:1 1 100%}#chat button{flex:1}#hud{--mm:140px}#speed{font-size:44px}#obj{bottom:calc(200px + var(--sb));max-width:80vw}.istouch #obj{bottom:calc(240px + var(--sb));max-width:84vw}.istouch #speed{right:calc(20px + var(--sr));bottom:calc(186px + var(--sb))}#tip{bottom:36%;font-size:18px;width:max-content;max-width:84vw}}
+@media(max-height:480px){.istouch #obj{bottom:14px}#toast{top:20%}#title p,#title small{display:none}.comic{grid-template-rows:47% 24% 29%}.pc{padding-block:8px}.cta{min-height:46px;font-size:25px}.ghost{min-height:46px}#title claude-share{--claude-height:46px}}
+</style>
+<div id="hurt"></div>
+<div id="hud" hidden>
+  <div class="tr"><div id="stars" hidden role="img" aria-label="Wanted level"></div><div id="cash">₹0</div><div id="clock">00:00</div><div id="place"></div><div id="wx"></div><div id="net"></div></div>
+  <div id="mapwrap"><canvas id="mini" width="392" height="290" aria-label="Local map, opens the Kerala map"></canvas><div class="stat" title="Health"><i id="sHealth"></i></div><div class="stat" title="Hunger"><i id="sHunger"></i></div><div class="stat" title="Energy"><i id="sEnergy"></i></div></div>
+  <div id="speed" hidden><span>0</span><small>km/h</small></div>
+  <div id="obj"></div><button id="tip" hidden></button><button id="tip2" hidden></button><div id="aim" hidden></div><div id="grab" hidden><i></i><span>Being arrested</span></div><div id="toast"></div><div id="bub"></div><div id="log" aria-live="polite"></div><a id="cred" target="_blank" rel="noopener" hidden></a>
+</div>
+<form id="chat" hidden><input id="chatT" maxlength="140" autocomplete="off" placeholder="Say something to people nearby" aria-label="Say something to people nearby"><button class="b">Send</button><button class="b g" type="button" id="chatW">Wave</button><button class="b g" type="button" id="chatX">Close</button></form>
+<div id="tools" hidden><button id="bPhone">Phone</button><button id="bMap">Kerala map</button><button id="bReal">Real streets</button><button id="bBack" hidden>Leave photo</button><button id="bChat">Chat</button><button id="bCam">View</button><button id="wpn" hidden>Fists</button><button id="bGive" hidden>Give up</button></div>
+<div id="touch" hidden><div id="stick" hidden><i></i></div><div id="btns"><button id="tKick">Kick</button><button id="tBlock">Block</button><button id="tHit">Hit</button><button id="tHorn">Horn</button><button id="tUse">Use</button><button id="tRun">Run</button><button id="tJump">Jump</button></div></div>
+
+<style>
+#rv{position:fixed;left:50%;bottom:calc(20px + var(--sb));transform:translateX(-50%);z-index:8;width:min(560px,calc(100vw - 28px));background:#0b1214e0;border-radius:12px;padding:12px 16px;display:grid;gap:8px}
+#rv div{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#rv label{display:flex;gap:12px;align-items:center;flex:1 1 220px;font-weight:600}#rv p{margin:0;font-size:13px}#rv a{color:#fff}
+.real #obj,.real #tip,.real #mapwrap,.real #speed,.real #btns,.real #bub{visibility:hidden}
+</style>
+<div id="rv" hidden><div><label for="rvSplit">Compare<input id="rvSplit" type="range" min="0" max="1" step=".01" value="0" aria-label="Compare the game with the real photo"></label><button class="b" id="rvWalk">Move forward</button><button class="b g" id="rvClose">Back to game</button></div><p id="rvBy"></p></div>
+<style>
+#phone{position:fixed;right:calc(24px + var(--sr));bottom:calc(20px + var(--sb));width:min(350px,calc(100vw - 32px));height:min(660px,calc(100% - 40px));background:#050708;border-radius:38px;padding:11px;z-index:12;box-shadow:0 24px 70px #000b,inset 0 0 0 2px #3a4245;transform:translateY(calc(100% + 60px));transition:transform .28s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+#phone.on{transform:none;visibility:visible}
+#scr{height:100%;border-radius:28px;overflow:hidden;background:linear-gradient(170deg,#0e5a52,#0a2d3a 62%,#1a1030);display:flex;flex-direction:column}
+#scr header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px 6px;font-weight:600;font-size:14px}
+#app{flex:1;overflow-y:auto;padding:8px 16px 16px;touch-action:pan-y;scrollbar-width:thin}
+#homebar{height:44px;display:flex;justify-content:center;gap:10px}#homebar button{flex:1;font:600 17px/1 "TC Sign",sans-serif}
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px;padding-top:14px}
+.apps button{display:grid;justify-items:center;gap:6px;font-size:14px;font-weight:600}
+.apps svg{width:62px;height:62px;border-radius:15px;display:block}
+#app h2{font-size:31px;margin:4px 0 10px}
+.li{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line);align-items:center}.li span small{display:block;color:#c9d6d3;font-size:14px;line-height:1.3}
+.big{font:700 46px/1 "TC Sign",sans-serif;font-variant-numeric:tabular-nums}
+.b{min-height:44px;padding:0 16px;border-radius:8px;background:var(--yel);color:#14110a;font:700 18px/1 "TC Sign",sans-serif;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;flex:none}.b.g{background:#ffffff24;color:#fff}.b.w{width:100%;margin-top:10px}
+label.f{display:block;padding:10px 0;border-top:1px solid var(--line);font-weight:600}label.f output{float:right;font-weight:500}
+input[type=range]{width:100%;height:32px;accent-color:var(--yel);margin:0}select{width:100%;min-height:44px;font:inherit;font-size:16px;color:#fff;background:#0d1618;border:1px solid #ffffff40;border-radius:8px;padding:0 10px;margin-top:6px}
+iframe.sv{width:100%;height:300px;border:0;border-radius:10px;background:#000}
+#map{position:fixed;inset:0;z-index:14;background:#0d3b46;display:grid;grid-template-columns:minmax(0,1fr) min(360px,38vw)}
+#map canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#side{background:#0a1a1e;padding:calc(20px + var(--st)) calc(20px + var(--sr)) calc(20px + var(--sb)) 20px;overflow-y:auto;touch-action:pan-y}
+#side h2{font-size:42px}#side .ml{font-size:24px;margin:4px 0 10px}#side dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:12px 0 16px}#side dt{color:#a9bdbb}#side dd{margin:0;font-weight:600;text-align:right}
+#mapClose{position:absolute;left:calc(16px + var(--sl));top:calc(14px + var(--st));z-index:2}
+#find{width:100%;min-height:44px;font:inherit;font-size:16px;padding:0 12px;border-radius:8px;border:1px solid #ffffff40;background:#0f262b;color:#fff;margin-bottom:14px;user-select:text;-webkit-user-select:text}
+@media(max-width:760px){#map{display:flex;flex-direction:column}#map canvas{flex:1 1 0;min-height:0;height:0}#side{flex:none;max-height:48vh;padding:14px 18px calc(14px + var(--sb))}#side h2{font-size:32px}#side dl{margin:8px 0 10px}#find{margin-bottom:10px}}
+#fade{position:fixed;inset:0;background:#071012 center/cover no-repeat;z-index:18;display:grid;place-content:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s}#fade.on{opacity:1;pointer-events:auto}#fade h2{font-size:clamp(48px,9vw,110px)}#fade .ml{font-size:clamp(24px,4vw,44px);margin-top:12px}#fade p{color:#c7d4d1}
+#sheet{position:fixed;left:50%;bottom:calc(24px + var(--sb));transform:translateX(-50%);width:min(460px,calc(100vw - 32px));max-height:76%;overflow-y:auto;background:#0e1a18;border:1px solid var(--line);border-radius:12px;padding:16px 20px;z-index:11;touch-action:pan-y}#sheet h2{font-size:32px;margin-bottom:6px}
+#sheet.talk{max-height:58%}@media(min-width:700px){#sheet.talk{left:auto;right:calc(24px + var(--sr));transform:none;width:min(400px,46vw);max-height:calc(100% - 170px)}}@media(max-height:480px){#sheet.talk{max-height:calc(100% - 48px)}}
+.who{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}.who h2{margin:0!important}.who span{color:#c9d6d3}.who b{margin-left:auto;color:var(--yel)}
+.log{display:grid;gap:8px;margin:12px 0;justify-items:start}.log p{margin:0;background:#ffffff1c;border-radius:10px;padding:8px 13px;max-width:88%;overflow-wrap:anywhere}.log .me{justify-self:end;background:var(--yel);color:#14110a}
+.sayf{display:flex;gap:8px;margin:12px 0}.opts{display:flex;flex-wrap:wrap;gap:8px}.sw{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0}.sw button{width:44px;height:44px;border-radius:50%;border:2px solid #fff8}.sw span{font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}.cards button{text-align:left;padding:0;display:block}.cards img,.pic img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#0006}.cards b{display:block;margin-top:6px;line-height:1.2}.cards small{color:#c9d6d3;font-size:13px}.pic{display:block;color:#fff;text-decoration:none;margin:10px 0}.pic img{aspect-ratio:16/9}.pic small{display:block;font-size:13px;margin-top:4px}
+#err{position:fixed;inset:auto 16px 16px;z-index:40;background:#7a1d14;padding:14px 18px;border-radius:8px}
+</style>
+<aside id="phone" aria-label="Phone"><div id="scr"><header><span id="pClock"></span><span id="pNet">Njure 5G</span></header><div id="app"></div><div id="homebar"><button id="pHome">Home</button><button id="pClose">Put away</button></div></div></aside>
+<div id="sheet" hidden></div>
+<section id="map" hidden><button class="b" id="mapClose">Close map</button><canvas id="kmap" aria-label="Map of Kerala. Tap a town or any point."></canvas><div id="side"></div></section>
+<div id="fade"><h2></h2><div class="ml"></div><p></p></div>
+<div id="err" hidden role="alert"></div>
+
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+<script>
+addEventListener('error',e=>{if(!window.tcReady){const d=document.getElementById('err');d.hidden=false;d.textContent='The game could not start: '+(e.message||'a file did not load')+'. Check your connection and reload.'}},true);
+</script>
+<script src="js/host.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "true-city",
+  "private": true,
+  "type": "module",
+  "description": "True City: The Mirror World, by Njure Entertainments. Browser game with its own multiplayer server on Cloudflare Workers.",
+  "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "4.177.0" }
+}

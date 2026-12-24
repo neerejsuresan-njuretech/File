@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "true-city",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // The address people play at. Cloudflare creates the DNS entry and the https certificate on the first deploy.
+  "routes": [{ "pattern": "play.njuregroup.in", "custom_domain": true }],
+  // The game itself: everything in public/. Only /api/ reaches the server code, so loading the game costs nothing.
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  // One live world that all players share, with a small database for shop fronts.
+  "durable_objects": { "bindings": [{ "name": "WORLD", "class_name": "World" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["World"] }],
+  // Townspeople's typed replies. Remove this line to use only the replies written into the game.
+  "ai": { "binding": "AI" },
+  "observability": { "enabled": true }
+}

@@ -32,13 +32,14 @@ n = sum(os.path.getsize('out/' + f) for f in os.listdir('out')); print('RESULT f
 from faster_whisper import WhisperModel
 import re, difflib
 W = WhisperModel('small', compute_type='int8'); norm = lambda s: re.sub(r'[^a-z ]', '', s.lower())
+hear = lambda f: np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-f', 'f32le', '-ar', '16000', '-ac', '1', '-'], capture_output=True).stdout, np.float32)
 sc = []
 for k, P in list(D['en'].items()):
-    h = ' '.join(s.text for s in W.transcribe(f'out/e{k}.mp3', language='en')[0]); w = ' '.join(t for _, t in P); r = difflib.SequenceMatcher(None, norm(w).split(), norm(h).split()).ratio(); sc.append((round(r, 2), w[:60], h[:80]))
+    h = ' '.join(s.text for s in W.transcribe(hear(f'out/e{k}.mp3'), language='en')[0]); w = ' '.join(t for _, t in P); r = difflib.SequenceMatcher(None, norm(w).split(), norm(h).split()).ratio(); sc.append((round(r, 2), w[:60], h[:80]))
 sc.sort(); print('RESULT english heard', round(sum(s[0] for s in sc) / len(sc), 3), sc[:4])
 W = WhisperModel('large-v3', compute_type='int8'); sc = []; nm = lambda s: re.sub(r'[^\u0d00-\u0d7f]', '', s)
 import random; random.seed(1)
 for k, t in random.sample([x for x in D['ml'].items() if len(x[1]) > 18], 12):
     for g in 'mf':
-        h = ' '.join(s.text for s in W.transcribe(f'out/{g}{k}.mp3', language='ml')[0]); sc.append((round(difflib.SequenceMatcher(None, nm(t), nm(h)).ratio(), 2), g, t, h[:60]))
+        h = ' '.join(s.text for s in W.transcribe(hear(f'out/{g}{k}.mp3'), language='ml')[0]); sc.append((round(difflib.SequenceMatcher(None, nm(t), nm(h)).ratio(), 2), g, t, h[:60]))
 print('RESULT malayalam heard', round(sum(s[0] for s in sc) / len(sc), 3)); [print('RESULT', s) for s in sorted(sc)]

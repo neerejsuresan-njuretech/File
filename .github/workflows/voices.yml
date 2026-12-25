@@ -27,4 +27,4 @@ jobs:
           git checkout -q --orphan voice-out && git rm -rqf --cached .
           git add -f out
           git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Voices"
-          git push -qf origin voice-out
+          git push -qf origin voice-out:voice-out-2

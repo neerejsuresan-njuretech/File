@@ -1,0 +1,2 @@
+Effekseer for WebGL 1.80.8, MIT licence (LICENSE). github.com/effekseer/Effekseer
+Effects from the samples that come with Effekseer, all CC0: boom (AndrewFM), spark (Tktk), works (Effekseer), bolt (NextSoft).

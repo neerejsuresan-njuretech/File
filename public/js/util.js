@@ -33,7 +33,7 @@ THREE.ShaderChunk.fog_fragment = `
   vec3 fogCol = fogColor;
   #if defined( STANDARD ) && NUM_DIR_LIGHTS > 0
     float sunG = pow( max( dot( normalize( - vViewPosition ), directionalLights[ 0 ].direction ), 0.0 ), 10.0 );
-    fogCol += directionalLights[ 0 ].color * sunG * 0.05;
+    fogCol += directionalLights[ 0 ].color * sunG * 0.026;
   #endif
   gl_FragColor.rgb = mix( gl_FragColor.rgb, fogCol, fogF );
 #endif`;

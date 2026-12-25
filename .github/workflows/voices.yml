@@ -1,0 +1,26 @@
+name: Voices
+on:
+  push:
+    branches: [voices]
+permissions:
+  contents: write
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
+      - run: pip install -q piper-tts
+      - run: |
+          B=https://huggingface.co/rhasspy/piper-voices/resolve/main; mkdir -p m
+          for v in ml/ml_IN/arjun/medium/ml_IN-arjun-medium ml/ml_IN/meera/medium/ml_IN-meera-medium en/en_GB/vctk/medium/en_GB-vctk-medium; do
+            n=$(basename $v); curl -fsSL -o m/$n.onnx $B/$v.onnx; curl -fsSL -o m/$n.onnx.json $B/$v.onnx.json; echo "RESULT CARD $n"; curl -fsSL $B/$(dirname $v)/MODEL_CARD | sed 's/^/RESULT /'; done
+          python - <<'P'
+          import json
+          print('RESULT', json.load(open('m/en_GB-vctk-medium.onnx.json'))['speaker_id_map'])
+          P
+      - run: test -f tools/voices.py && python tools/voices.py || true

@@ -66,12 +66,14 @@ h1,h2,h3,.hd{font-family:"TC Sign","Arial Narrow",sans-serif;font-weight:700;mar
 #trailer{position:fixed;inset:0;z-index:30;background:#08060a;display:grid;place-items:center;opacity:1;transition:opacity .5s}
 #trailer.off{opacity:0;pointer-events:none}
 #trailer video{width:100%;height:100%;object-fit:contain;background:#08060a}
+#trMsg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;pointer-events:none;color:#fff;font-size:18px;text-align:center}#trMsg[hidden]{display:none}#trMsg>*{pointer-events:auto;margin:0}#trMsg a{display:inline-flex;align-items:center;color:#fff;text-decoration:none}#trMsg i{width:46px;height:46px;border-radius:50%;border:4px solid #ffffff30;border-top-color:#f7c52c;animation:trs .9s linear infinite;pointer-events:none}@keyframes trs{to{transform:rotate(1turn)}}
+#trailer:has(video[controls]) .tb{bottom:calc(84px + var(--sb))}
 #trailer .tb{position:absolute;right:calc(18px + var(--sr));bottom:calc(20px + var(--sb));display:flex;gap:12px;align-items:center}
 #trailer .tb .cta{min-height:52px;font-size:25px;padding:0 26px}#trailer .tb .ghost{min-height:52px}
 #trLoad{position:absolute;left:calc(18px + var(--sl));bottom:calc(30px + var(--sb));font-size:14px;color:#cbbfd2;text-shadow:0 1px 3px #000}
 @media(max-width:520px){#trLoad{bottom:calc(86px + var(--sb))}}
 </style>
-<section id="trailer" hidden aria-label="Trailer"><video id="trv" playsinline preload="none"></video><div id="trLoad" role="status"></div><div class="tb"><button class="cta" id="trSound" hidden>Sound on</button><button class="ghost" id="trSkip">Skip</button></div></section>
+<section id="trailer" hidden aria-label="Trailer"><video id="trv" playsinline preload="none"></video><div id="trMsg" hidden></div><div id="trLoad" role="status"></div><div class="tb"><button class="cta" id="trSound" hidden>Sound on</button><button class="ghost" id="trSkip">Skip</button></div></section>
 
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5;text-shadow:0 1px 3px #000c,0 0 14px #0006}
@@ -189,6 +191,7 @@ iframe.sv{width:100%;height:300px;border:0;border-radius:10px;background:#000}
 addEventListener('error',e=>{if(!window.tcReady){const d=document.getElementById('err');d.hidden=false;const m=e.message||'';d.textContent=/webgl/i.test(m)?'This browser cannot show 3D graphics. Open the game in an up-to-date Chrome, Edge, Firefox or Safari, with hardware acceleration turned on.':'The game could not start: '+(m||'a file did not load').replace(/\.+$/,'')+'. Check your connection and reload.'}},true);
 </script>
 <script src="js/host.js"></script>
+<script type="module" src="js/trailer.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

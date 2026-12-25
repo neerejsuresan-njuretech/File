@@ -10,7 +10,8 @@ const sameSite = req => { const o = req.headers.get('Origin'); if (!o) return fa
 // phones ask for a film a piece at a time, so pieces are what they get
 async function part(req, env) {
   const r = await env.ASSETS.fetch(new Request(req.url, { method: 'GET' })), h = new Headers(r.headers); if (!r.ok) return r; h.set('accept-ranges', 'bytes'); h.set('cache-control', 'public, max-age=86400'); const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('Range') || '');
-  if (!m || !m[1] && !m[2]) return new Response(req.method === 'HEAD' ? null : r.body, { headers: h }); const b = await r.arrayBuffer(), n = b.byteLength, a = m[1] ? +m[1] : Math.max(0, n - +m[2]), z = m[1] && m[2] ? Math.min(+m[2], n - 1) : n - 1; if (a > z || a >= n) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${n}` } });
+  if (!m || !m[1] && !m[2]) return new Response(req.method === 'HEAD' ? null : r.body, { headers: h }); const all = +r.headers.get('content-length'); if (all && !r.headers.get('content-encoding') && m[1] === '0' && !m[2]) { h.set('content-range', `bytes 0-${all - 1}/${all}`); return new Response(req.method === 'HEAD' ? null : r.body, { status: 206, headers: h }); }
+  const b = await r.arrayBuffer(), n = b.byteLength, a = m[1] ? +m[1] : Math.max(0, n - +m[2]), z = m[1] && m[2] ? Math.min(+m[2], n - 1) : n - 1; if (a > z || a >= n) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${n}` } });
   h.set('content-range', `bytes ${a}-${z}/${n}`); h.set('content-length', String(z - a + 1)); return new Response(req.method === 'HEAD' ? null : b.slice(a, z + 1), { status: 206, headers: h });
 }
 

@@ -45,4 +45,6 @@ When a daily limit is used up the game keeps working: players carry on alone, an
 
 `npm install`, then `npm run dev`, then open the address it prints. AI replies only work once it is deployed.
 
+Voices in `public/voice/` are made by `tools/lines.mjs` and `tools/voices.py` with Piper: Malayalam from the Indic TTS corpus (IIT Madras), English from VCTK (University of Edinburgh, CC BY 4.0). After changing what people say, make them again.
+
 Third-party licences are in `public/lib/`. Street photos are credited inside the game.

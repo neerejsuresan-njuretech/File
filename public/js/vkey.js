@@ -1,0 +1,2 @@
+// The name of the recording for a spoken line: only its letters count, so a player's name or a comma does not change it
+export const vkey = (t, name) => { let s = String(t).split('|')[0]; if (name) s = s.split(name).join(' '); s = s.replaceAll('ആ പുതിയ ആൾ', ' ').replaceAll('{n}', ' ').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ''); let a = 2166136261, b = 5381; for (const c of s) { const k = c.codePointAt(0); a = Math.imul(a ^ k, 16777619); b = Math.imul(b, 33) ^ k; } return s ? (a >>> 0).toString(36) + (b >>> 0).toString(36) : ''; };

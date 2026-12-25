@@ -21,7 +21,7 @@ export function grid(L, S) {
 }
 // uniforms shared by every material
 export const U = {
-  uDet: { value: 1 },
+  uDet: { value: 1 }, uCs: { value: new THREE.Vector4() }, uCsT: { value: null }, uCube: { value: null }, uCubeK: { value: 0 }, uRip: { value: new THREE.Vector4() }, uRipT: { value: null },
   uTime: { value: 0 }, uWet: { value: 0 }, uRain: { value: 0 }, uNight: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) },
   uSunCol: { value: new THREE.Color(1, 1, 1) }, uNoise: { value: null }, uGrime: { value: null }, uWaterN: { value: null },
   uRefl: { value: null }, uReflM: { value: new THREE.Matrix4() }, uReflOn: { value: 0 }, uFogC: { value: new THREE.Color() }, uFogD: { value: 0.002 }, uWind: { value: 1 },

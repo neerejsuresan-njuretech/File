@@ -11,6 +11,12 @@ export function softShadows(level) {
      if( nb > .5 ) { zb /= nb; float r = clamp( ( z - zb ) * 419. * shadowMapSize.x * .000135, 1.1, 10. ) * tx * shadowRadius * .62; shadow = 0.; float bs = r / tx * 1.03e-4;
        for( int i = 0; i < ${N}; i ++ ) { float f = ( float( i ) + .5 ) / ${N}., t = ang + float( i ) * 2.39996; vec2 o = vec2( cos( t ), sin( t ) ) * sqrt( f ); shadow += texture2DCompare( shadowMap, shadowCoord.xy + o * r, z - bs * length( o ) ); } shadow /= ${N}.; } } }
   ` + s.slice(j);
+  // beyond the near shadow map the wide one takes over
+  C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace('return mix( 1.0, shadow, shadowIntensity );', `
+  #ifdef TCCSM
+   if( uCs.x > 0. ) { vec2 ce = abs( shadowCoord.xy - .5 ) * 2.; float cm = smoothstep( .84, .97, max( ce.x, ce.y ) ); if( cm > 0. ) { vec3 cc = vec3( shadowCoord.xy * uCs.x + uCs.yz, shadowCoord.z + uCs.w - .0016 ); float cf = 1., ct = 1. / ${[1, 1024, 2048, 2048][level]}.; if( cc.x > 0. && cc.x < 1. && cc.y > 0. && cc.y < 1. && cc.z < 1. ) { cf = 0.; for( int i = 0; i < 4; i ++ ) cf += texture2DCompare( uCsT, cc.xy + ( vec2( float( i & 1 ), float( i >> 1 ) ) - .5 ) * ct * 1.3, cc.z ); cf *= .25; vec2 fe = abs( cc.xy - .5 ) * 2.; cf = mix( cf, 1., smoothstep( .85, 1., max( fe.x, fe.y ) ) ); } shadow = mix( shadow, cf, cm ); } }
+  #endif
+   return mix( 1.0, shadow, shadowIntensity );`);
 }
 export const CAUSTIC = `
  float caustic( vec2 p, float t ) { vec2 q = mod( p, 6.2831853 ) - 250., i = q; float c = 1.; for( int n = 0; n < 4; n ++ ) { float s = t * ( 1. - 3.5 / float( n + 1 ) ); i = q + vec2( cos( s - i.x ) + sin( s + i.y ), sin( s - i.y ) + cos( s + i.x ) ); c += 1. / length( vec2( q.x / ( sin( i.x + s ) / .005 ), q.y / ( cos( i.y + s ) / .005 ) ) ); } c = 1.17 - pow( c / 4., 1.4 ); return pow( abs( c ), 8. ); }`;
@@ -18,7 +24,7 @@ const FINE = /^std|^plain|^metal|^sheet|^road|^bark|^hedge/, RIM = { person: 1, 
 // called for every surface after its own edits
 export function finish(s, key, level) {
   const F = s.fragmentShader, put = (a, b) => { s.fragmentShader = s.fragmentShader.replace(a, () => b); }; if (!F.includes('#include <lights_fragment_end>')) return;
-  put('//TCDECL', `//TCDECL\n#ifndef UDET\n#define UDET\nuniform float uDet;\n#endif\nuniform vec4 uCau;uniform vec3 uFogC,uSkyTop;${level > 0 ? CAUSTIC : ''}`);
+  put('//TCDECL', `//TCDECL\n#ifndef UDET\n#define UDET\nuniform float uDet;\n#endif\n#define TCCSM\nuniform vec4 uCs;uniform sampler2D uCsT;\nuniform vec4 uCau;uniform vec3 uFogC,uSkyTop;${level > 0 ? CAUSTIC : ''}`);
   if (level > 0 && FINE.test(key)) { // relief finer than the textures, from the noise sheet, fading out with distance
     put('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
      { float fd = length( vViewPosition ), k = smoothstep( ${level > 1 ? '26., 4.' : '14., 3.'}, fd ); if( k > .01 && uDet > .5 ) { vec3 aw = abs( vWN ); vec2 q = aw.y > .6 ? vW.xz : aw.x > aw.z ? vW.zy : vW.xy; float hh = texture2D( uNoise, q * .83 ).r * .55 + texture2D( uNoise, q * 2.9 + .37 ).g * .3${level > 1 ? ' + texture2D( uNoise, q * 9.1 + .71 ).b * .15' : ''}; vec2 dh = vec2( dFdx( hh ), dFdy( hh ) ) * ${/tile|floorin/.test(key) ? '.003' : '.011'} * k; vec3 sx = dFdx( -vViewPosition ), sy = dFdy( -vViewPosition ), r1 = cross( sy, normal ), r2 = cross( normal, sx ); float dt = dot( sx, r1 ) * faceDirection; vec3 gr = sign( dt ) * ( dh.x * r1 + dh.y * r2 ); normal = normalize( abs( dt ) * normal - gr ); } }`);

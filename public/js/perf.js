@@ -1,19 +1,19 @@
 // Keeps the game at the screen's own speed, 60 pictures a second on most. It watches how long each picture takes and gives up the costliest
 // things first and only while it must: finer light effects, then far-off leaves, then sharpness. When there is room again they come back.
 import { U } from './util.js';
-// s: sharpness, det: surface and shadow detail, ao gi fog dof: light effects, k: how far plants go, sh: pictures between new shadows, aa: smoothing in the graphics chip
+// s: sharpness, det: surface and shadow detail, ao gi fog dof: light effects, k: how far plants go, sh: pictures between new shadows, aa: smoothing in the graphics chip, x: the finer effects in effects.js
 const STEP = [
-  { s: 1, det: 1, ao: 1, gi: 1, fog: 1, dof: 1, k: 1, sh: 1, aa: 1 },
-  { s: .92, det: 1, ao: 1, gi: 0, fog: 1, dof: 0, k: 1, sh: 2, aa: 1 },
-  { s: .85, det: .6, ao: 1, gi: 0, fog: 1, dof: 0, k: .85, sh: 2, aa: 1 },
-  { s: .80, det: .6, ao: 0, gi: 0, fog: 0, dof: 0, k: .75, sh: 2, aa: 1 },
-  { s: .74, det: .2, ao: 0, gi: 0, fog: 0, dof: 0, k: .62, sh: 3, aa: 0 },
-  { s: .64, det: .2, ao: 0, gi: 0, fog: 0, dof: 0, k: .5, sh: 3, aa: 0 },
-  { s: .54, det: .2, ao: 0, gi: 0, fog: 0, dof: 0, k: .4, sh: 4, aa: 0 },
-  { s: .45, det: .2, ao: 0, gi: 0, fog: 0, dof: 0, k: .32, sh: 5, aa: 0 }
+  { s: 1, x: 3, det: 1, ao: 1, gi: 1, fog: 1, dof: 1, k: 1, sh: 1, aa: 4 },
+  { s: .92, x: 2, det: 1, ao: 1, gi: 0, fog: 1, dof: 0, k: 1, sh: 2, aa: 4 },
+  { s: .85, x: 1, det: .6, ao: 1, gi: 0, fog: 1, dof: 0, k: .85, sh: 2, aa: 2 },
+  { s: .80, x: 1, det: .6, ao: 0, gi: 0, fog: 0, dof: 0, k: .75, sh: 2, aa: 0 },
+  { s: .74, x: 0, det: .2, ao: 0, gi: 0, fog: 0, dof: 0, k: .62, sh: 3, aa: 0 },
+  { s: .64, x: 0, det: .2, ao: 0, gi: 0, fog: 0, dof: 0, k: .5, sh: 3, aa: 0 },
+  { s: .54, x: 0, det: .2, ao: 0, gi: 0, fog: 0, dof: 0, k: .4, sh: 4, aa: 0 },
+  { s: .45, x: 0, det: .2, ao: 0, gi: 0, fog: 0, dof: 0, k: .32, sh: 5, aa: 0 }
 ];
 export class Perf {
-  constructor(q, S) { this.q = q; this.S = S; this.smooth = S.smooth !== false; this.i = this.smooth ? Math.min(STEP.length - 1, S.rung?.[q.level] ?? [2, 2, 1, 0][q.level]) : 0; this.t = []; this.good = 0; this.bad = 0; this.hold = {}; this.now = 0; this.was = null; this.fps = 60; this.cap = 60; this.set(this.i, 1); }
+  constructor(q, S) { this.q = q; this.S = S; this.smooth = S.smooth !== false; this.i = this.smooth ? Math.min(STEP.length - 1, S.rung?.[q.level] ?? [3, 3, 1, 0][q.level]) : 0; this.t = []; this.good = 0; this.bad = 0; this.hold = {}; this.now = 0; this.was = null; this.fps = 60; this.cap = 60; this.set(this.i, 1); }
   set(i, quiet) { this.i = i; Object.assign(this, STEP[i]); U.uDet.value = this.det; (this.S.rung ||= {})[this.q.level] = i; this.t.length = 0; this.wait = quiet ? 1.2 : .7; if (!quiet) this.change?.(); }
   // raw: seconds since the last picture
   tick(raw) {

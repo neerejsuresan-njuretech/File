@@ -1,5 +1,6 @@
 // True City server. The game files are served straight from public/; this code only answers /api/.
 //   /api/live     one WebSocket per player: who is where, chat, gifts, shared incidents, shop fronts
+//   /api/news     real Kerala headlines, titles and links only
 //   /api/reply    what a townsperson answers when a player types to them
 import { DurableObject } from 'cloudflare:workers';
 
@@ -15,12 +16,24 @@ async function part(req, env) {
   h.set('content-range', `bytes ${a}-${z}/${n}`); h.set('content-length', String(z - a + 1)); return new Response(req.method === 'HEAD' ? null : b.slice(a, z + 1), { status: 206, headers: h });
 }
 
+// Headlines about Kerala, as titles and links only. One look every fifteen minutes serves everybody; if the index does not answer, the last good list stays.
+const NO = /rape|molest|sexual|pocso|suicide|self-harm|minor girl|minor boy|child abuse|porn|betting|casino|coupon|horoscope/i;
+async function headlines(req, ctx) {
+  const C = caches.default, key = new Request(new URL('/api/news', req.url)), old = new Request(new URL('/api/news-old', req.url)), hit = await C.match(key); if (hit) return hit; const send = (items, age) => new Response(JSON.stringify({ items }), { headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${age}` } });
+  try {
+    const r = await fetch('https://api.gdeltproject.org/api/v2/doc/doc?query=' + encodeURIComponent('kerala sourcecountry:IN sourcelang:english') + '&mode=artlist&format=json&maxrecords=60&timespan=1d&sort=datedesc', { signal: AbortSignal.timeout(9000), headers: { 'user-agent': 'TrueCity/1.0 (+https://play.njuregroup.in)' } }); if (!r.ok) throw new Error('index ' + r.status); const J = JSON.parse(await r.text()), seen = new Set(), per = {}, items = [];
+    for (const a of J.articles || []) { const title = String(a.title || '').replace(/\s+([,.:;!?%])/g, '$1').replace(/\s+/g, ' ').trim().slice(0, 160), k = title.toLowerCase().slice(0, 45), d = String(a.domain || ''); if (title.length < 18 || !/kerala|kochi|thiruvananthapuram|kozhikode|thrissur|kollam|kannur|palakkad|kottayam|alappuzha|idukki|wayanad|malappuram|kasaragod|pathanamthitta|ernakulam|munnar|malayal/i.test(title) || NO.test(title) || seen.has(k) || (per[d] || 0) > 2 || !/^https?:\/\//.test(a.url)) continue; seen.add(k); per[d] = (per[d] || 0) + 1; const m = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)/.exec(a.seendate || ''); items.push({ title, url: a.url, domain: d.slice(0, 60), at: m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : 0 }); if (items.length > 11) break; }
+    if (!items.length) throw new Error('nothing'); ctx.waitUntil(Promise.all([C.put(key, send(items, 900)), C.put(old, send(items, 86400))])); return send(items, 900);
+  } catch (e) { console.log('news', e.message); const o = await C.match(old), out = send(o ? (await o.json()).items : [], 90); ctx.waitUntil(C.put(key, out.clone())); return out; }
+}
+
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname.startsWith('/video/')) return part(req, env);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     if (url.pathname === '/api/health') return json({ ok: true });
+    if (url.pathname === '/api/news' && req.method === 'GET') return headlines(req, ctx);
     if (!sameSite(req)) return json({ error: 'forbidden' }, 403);
     const world = env.WORLD.get(env.WORLD.idFromName(ROOM));
     if (url.pathname === '/api/live') {

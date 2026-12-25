@@ -9,10 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v6
       - run: |
-          pip install -q numpy pillow; python3 kit/dem.py || true
-          cd /tmp; for r in Effekseer EffekseerForWebGL; do git clone -q --depth 1 https://github.com/effekseer/$r $r & done; wait
-          for r in Effekseer EffekseerForWebGL; do echo "RESULT repo $r $(du -sh $r | cut -f1)"; find $r \( -name '*.efk' -o -name '*.efkefc' -o -name '*.efkpkg' \) -printf 'RESULT efk %s %p\n' | head -250; done
-          find Effekseer -iname '*readme*' -o -iname '*licen*' | grep -i -E 'sample|resource|LICENSE' | head -20 | sed 's/^/RESULT lic /'
-          cd $GITHUB_WORKSPACE; git checkout -q --orphan kit-out; git rm -rqf --cached . ; git add -f out; git -c user.name=kit -c user.email=noreply@anthropic.com commit -qm kit; git push -qf origin kit-out
+          git clone -q --depth 1 https://github.com/effekseer/Effekseer E
+          cat E/docs/readme_sample.txt | sed 's/^/RESULT sam /' | head -60
+          for d in E/Release/Sample/*/; do echo "RESULT dir $d"; ls "$d" | head -40 | sed 's/^/RESULT   /'; done
+          head -40 E/Release/Sample/01_Suzuki01/README.md | sed 's/^/RESULT rm /'
+          find E/Release -type f | sed 's/.*\.//' | sort | uniq -c | sort -rn | head | sed 's/^/RESULT ext /'
+          curl -s https://api.github.com/repos/effekseer/Effekseer/releases?per_page=6 | python3 -c "import json,sys;[print('RESULT rel',r['tag_name'],a['name'],a['size']) for r in json.load(sys.stdin) for a in r['assets']]"

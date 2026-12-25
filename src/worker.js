@@ -16,15 +16,12 @@ async function part(req, env) {
   h.set('content-range', `bytes ${a}-${z}/${n}`); h.set('content-length', String(z - a + 1)); return new Response(req.method === 'HEAD' ? null : b.slice(a, z + 1), { status: 206, headers: h });
 }
 
-// Headlines about Kerala, as titles and links only. One look every fifteen minutes serves everybody; if the index does not answer, the last good list stays.
-const NO = /rape|molest|sexual|pocso|suicide|self-harm|minor girl|minor boy|child abuse|porn|betting|casino|coupon|horoscope/i;
+// Headlines about Kerala, as titles and links only. A job in the repository collects them twice an hour (tools/headlines.mjs); this passes them on.
+const FEED = 'https://raw.githubusercontent.com/neerejsuresan-njuretech/File/news/headlines.json';
 async function headlines(req, ctx) {
-  const C = caches.default, key = new Request(new URL('/api/news', req.url)), old = new Request(new URL('/api/news-old', req.url)), hit = await C.match(key); if (hit) return hit; const send = (items, age, why) => new Response(JSON.stringify({ items, why }), { headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${age}` } });
-  try {
-    const r = await fetch('https://api.gdeltproject.org/api/v2/doc/doc?query=' + encodeURIComponent('kerala sourcecountry:IN sourcelang:english') + '&mode=artlist&format=json&maxrecords=60&timespan=1d&sort=datedesc', { signal: AbortSignal.timeout(9000), headers: { 'user-agent': 'TrueCity/1.0 (+https://play.njuregroup.in)' } }); if (!r.ok) throw new Error('index ' + r.status); const J = JSON.parse(await r.text()), seen = new Set(), per = {}, items = [];
-    for (const a of J.articles || []) { const title = String(a.title || '').replace(/\s+([,.:;!?%])/g, '$1').replace(/\s+/g, ' ').trim().slice(0, 160), k = title.toLowerCase().slice(0, 45), d = String(a.domain || ''); if (title.length < 18 || !/kerala|kochi|thiruvananthapuram|kozhikode|thrissur|kollam|kannur|palakkad|kottayam|alappuzha|idukki|wayanad|malappuram|kasaragod|pathanamthitta|ernakulam|munnar|malayal/i.test(title) || NO.test(title) || seen.has(k) || (per[d] || 0) > 2 || !/^https?:\/\//.test(a.url)) continue; seen.add(k); per[d] = (per[d] || 0) + 1; const m = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)/.exec(a.seendate || ''); items.push({ title, url: a.url, domain: d.slice(0, 60), at: m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : 0 }); if (items.length > 11) break; }
-    if (!items.length) throw new Error('nothing'); ctx.waitUntil(Promise.all([C.put(key, send(items, 900)), C.put(old, send(items, 86400))])); return send(items, 900);
-  } catch (e) { console.log('news', e.message); const o = await C.match(old), out = send(o ? (await o.json()).items : [], 90, String(e.message).slice(0, 80)); ctx.waitUntil(C.put(key, out.clone())); return out; }
+  const C = caches.default, key = new Request(new URL('/api/news', req.url)), hit = await C.match(key); if (hit) return hit; let items = [], age = 600;
+  try { const r = await fetch(FEED, { signal: AbortSignal.timeout(8000) }); if (!r.ok) throw new Error('feed ' + r.status); const J = await r.json(); items = J.items.filter(i => /^https?:\/\//.test(i.url) && Date.now() - i.at < 36e5 * 36).slice(0, 12); } catch (e) { console.log('news', e.message); age = 60; }
+  const out = new Response(JSON.stringify({ items }), { headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${age}` } }); ctx.waitUntil(C.put(key, out.clone())); return out;
 }
 
 export default {

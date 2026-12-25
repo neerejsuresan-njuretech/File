@@ -1,0 +1,28 @@
+# Twice an hour: collects Kerala headlines (titles and links) for the news app in the game and keeps them on the branch "news".
+name: Headlines
+on:
+  schedule:
+    - cron: '9,39 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tools/headlines.mjs, .github/workflows/headlines.yml]
+permissions:
+  contents: write
+concurrency:
+  group: headlines
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: |
+          git fetch -q origin news && git show FETCH_HEAD:headlines.json > old.json || echo '{"items":[]}' > old.json
+          node tools/headlines.mjs old.json headlines.json
+          [ -f headlines.json ] || exit 0
+          cp headlines.json /tmp/ && git checkout -q --orphan news-out && git rm -rqf --cached . && cp /tmp/headlines.json . && git add -f headlines.json
+          git -c user.name=headlines -c user.email=noreply@anthropic.com commit -qm "Headlines" && git push -qf origin news-out:news

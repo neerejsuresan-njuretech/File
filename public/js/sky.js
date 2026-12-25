@@ -32,9 +32,9 @@ export class Sky {
     this.lutMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: this.lutU, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 v;uniform vec3 s;uniform float haze;${ATM}void main(){float a=v.x*6.2831853,e=v.y*v.y*1.5707963;vec3 d=vec3(cos(e)*cos(a),sin(e),cos(e)*sin(a));vec3 S=vec3(sqrt(max(0.,1.-s.y*s.y)),s.y,0.);gl_FragColor=vec4(atmo(d,S,haze),1.);}` }));
     this.lutMesh.frustumCulled = false;
     this.lutScene = new THREE.Scene(); this.lutScene.add(this.lutMesh); this.cam = new THREE.OrthographicCamera();
-    this.u = { lut: { value: this.lut.texture }, sun: { value: this.sun }, moon: { value: new THREE.Vector3(.4, .7, .5) }, uNoise: U.uNoise, uTime: U.uTime, cloud: U.uCloud, night: U.uNight, sunT: { value: new THREE.Color() }, fog: U.uFogC, gloom: { value: 0 }, disc: { value: 1 }, flash: { value: 0 } };
+    this.u = { lut: { value: this.lut.texture }, sun: { value: this.sun }, moon: { value: new THREE.Vector3(.4, .7, .5) }, uNoise: U.uNoise, uTime: U.uTime, cloud: U.uCloud, night: U.uNight, sunT: { value: new THREE.Color() }, fog: U.uFogC, gloom: { value: 0 }, disc: { value: 1 }, flash: { value: 0 }, cl: { value: null }, clK: { value: 0 } };
     const mat = new THREE.ShaderMaterial({ uniforms: this.u, side: THREE.BackSide, depthWrite: false, fog: false, vertexShader: 'varying vec3 d;void main(){d=(modelMatrix*vec4(position,0.)).xyz;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(d,1.);gl_Position=p.xyww;}', fragmentShader: /* glsl */`
-      varying vec3 d;uniform sampler2D lut,uNoise;uniform vec3 sun,moon,sunT,fog;uniform float uTime,cloud,night,gloom,disc,flash;
+      varying vec3 d;uniform sampler2D lut,uNoise;uniform vec3 sun,moon,sunT,fog;uniform float uTime,cloud,night,gloom,disc,flash,clK;uniform sampler2D cl;
       vec3 look(vec3 r){float a=atan(r.z,r.x)-atan(sun.z,sun.x);float e=asin(clamp(r.y,0.,1.));return texture2D(lut,vec2(a/6.2831853,sqrt(e/1.5707963))).rgb;}
       float hs(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
       float fbm(vec2 p){vec4 a=texture2D(uNoise,p*.011);vec4 b=texture2D(uNoise,p*.037+.3);vec4 c=texture2D(uNoise,p*.12+.7);vec4 e=texture2D(uNoise,p*.41);return a.b*.50+b.r*.27+c.r*.15+e.g*.08;}
@@ -45,8 +45,9 @@ export class Sky {
         if(night>.02&&r.y>0.){vec3 q=floor(r*260.);float h=hs(q);float s=smoothstep(.9975,1.,h)*smoothstep(.55,.1,length(fract(r*260.)-.5));c+=night*(1.-cloud*.9)*s*vec3(.9,.95,1.)*1.6*smoothstep(0.,.3,r.y)*(.6+.4*sin(uTime*3.+h*900.));
           float m=dot(r,normalize(moon));c+=night*disc*(smoothstep(.99990,.99996,m)*vec3(1.6,1.55,1.4)*2.+pow(max(m,0.),900.)*vec3(.12,.13,.16)+pow(max(m,0.),30.)*vec3(.010,.013,.02));}
         float sd=dot(r,normalize(sun));
+        if(clK>.5){if(r.y>.0){vec4 q=texture2D(cl,r.xz/(1.+r.y)*.5+.5);float k=smoothstep(.0,.05,r.y);c=mix(c,c*q.a+q.rgb,k);sd=mix(sd,0.,(1.-q.a)*k*.9);}}
         // clouds on a dome layer
-        if(r.y>.005){vec2 p=r.xz/(r.y+.12)*3.2+uTime*vec2(.006,.003);float n=fbm(p*1.25);float cv=mix(.68,.36,cloud);float dn=smoothstep(cv,cv+.15,n);
+        else if(r.y>.005){vec2 p=r.xz/(r.y+.12)*3.2+uTime*vec2(.006,.003);float n=fbm(p*1.25);float cv=mix(.68,.36,cloud);float dn=smoothstep(cv,cv+.15,n);
           vec2 sp=sun.xz/(max(sun.y,.08)+.12)*.05;float n2=fbm(p*1.25+normalize(sun.xz+1e-4)*.42);float lit=clamp(.55+(n-n2)*3.2,0.,1.);
           vec3 amb=look(vec3(0.,1.,0.))*1.5+night*vec3(.008,.010,.016);vec3 hi=sunT*(.62+.9*pow(max(sd,0.),6.))+amb;vec3 lo=amb*1.05+sunT*.22;vec3 cc=mix(lo,hi,lit*(1.-gloom*.75))*(1.-gloom*.45);
           float wisp=smoothstep(.42,.8,texture2D(uNoise,p*vec2(.02,.09)+.2).b)*.22*(1.-cloud);

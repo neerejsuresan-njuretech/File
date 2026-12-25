@@ -2,6 +2,7 @@
 // The body floats at the height of the waves, soaks through and drips dry. Vehicles that roll in fill and sink.
 import { clamp, damp, U } from './util.js';
 import { WATERLINE as WL } from './body.js';
+import { swell } from './sea.js';
 const hyp = Math.hypot, rnd = Math.random;
 export class Swim {
   constructor(g) { this.g = g; this.dep = 0; this.vy = 0; this.breath = 1; this.st = 0; this.wet = 0; this.cars = []; this.folk = []; this.ft = 2;
@@ -10,7 +11,7 @@ export class Swim {
   leave() { this.g.P.swim = false; this.dep = this.vy = 0; this.breath = 1; this.dive = false; this.bar.hidden = true; this.el.classList.remove('on'); }
   get wy() { const T = this.g.T(); return T && !T.photo && !T.jail && T.waterY > -900 ? T.waterY : -999; }
   // the same swell the water is drawn with
-  wave(x, z, d) { const T = this.g.T(), t = U.uTime.value; if (!(T.town?.sea || T.real?.sea)) return Math.sin(t * 1.1 + x * .4) * .02; const s = (a, b, v) => { const k = clamp((v - a) / (b - a)); return k * k * (3 - 2 * k); }, a = s(.2, 3, d), sh = s(3, .6, d) * s(0, .4, d); return a * (Math.sin(x * .10 + t * .9 + Math.sin(z * .02) * 2) * .30 + Math.sin(x * .23 + z * .05 + t * 1.3) * .12) + sh * Math.pow(.5 + .5 * Math.sin(x * .32 + t * 1.05 + Math.sin(z * .035) * 2.2), 4) * .55; }
+wave(x, z, d) { const T = this.g.T(); return swell(x, z, d, !!(T.town?.sea || T.real?.sea)).y; }
   // called while the player moves on foot: true when the water has them
   move(dt, gy, run) {
     const g = this.g, P = g.P, wy = this.wy; if (wy < -900) { if (P.swim) this.leave(); return false; } const d = wy - gy;
@@ -33,7 +34,7 @@ export class Swim {
     const g = this.g, P = g.P, wy = this.wy, cam = this.cam, hero = g.hero(), deep = wy > -900 && cam.position.y < wy + (P.swim ? this.wave(cam.position.x, cam.position.z, 3) : 0) - .02 && g.surface(cam.position.x, cam.position.z) < wy; if (P.swim && (P.car || P.ride || P.sit)) this.leave(); if (deep !== this.was) { this.was = deep; this.el.classList.toggle('on', deep); g.audio.muffle?.(deep); }
     const showB = P.swim && this.breath < .985; if (this.bar.hidden === showB) this.bar.hidden = !showB; if (showB) { this.bar.firstChild.style.width = this.breath * 100 + '%'; this.bar.classList.toggle('low', this.breath < .25); }
     if (!P.swim) this.wet = Math.max(0, this.wet - dt / 55); const u = hero?.mesh.material.userData.soak; if (u) u.value = damp(u.value, this.wet, 6, dt); if (this.wet > .15 && !P.swim && !P.car && rnd() < dt * this.wet * 16) this.px?.puff(P.x + (rnd() - .5) * .4, P.y + .3 + rnd() * 1.1, P.z + (rnd() - .5) * .4, { k: 1, g: 9.8, s: .008 + rnd() * .008, gs: 0, r: .85, gr: .95, b: 1, a: .8, t: .7 });
-    for (const v of [...this.cars]) { if (!g.fleet.list.includes(v)) { this.cars.splice(this.cars.indexOf(v), 1); continue; } v.sink += dt; v.v *= Math.exp(-1.8 * dt); const f = g.surface(v.x, v.z); v.y = Math.max(f, v.y - dt * (.16 + v.sink * .07)); v.pitch = damp(v.pitch || 0, v.y > f + .1 ? .20 : 0, .8, dt); if (rnd() < dt * 26 && v.sink < 14) { const x = v.x + (rnd() - .5) * v.W, z = v.z + (rnd() - .5) * v.L * .7; if (v.y + v.H > wy) this.px?.puff(x, wy + .05, z, { k: 5, vy: .5, g: 2, s: .14, gs: .6, r: .95, gr: 1, b: 1, a: .5, t: .8 }); else this.px?.ripple(x, wy + .03, z, .5 + rnd() * .5, 1, rnd() < .5 ? 1 : 0); } if (P.car === v) { P.y = v.y; if (v.sink > 4.5) g.unboard?.(); }
+    for (const v of [...this.cars]) { if (!g.fleet.list.includes(v)) { this.cars.splice(this.cars.indexOf(v), 1); continue; } v.sink += dt; v.v *= Math.exp(-1.8 * dt); const f = g.surface(v.x, v.z); { const op = !!(g.T().town?.sea || g.T().real?.sea), s = Math.sin(v.h), c = Math.cos(v.h), L = v.L * .42, at = (u, w) => { const x = v.x + c * u + s * w, z = v.z - s * u + c * w; return swell(x, z, Math.max(.1, wy - g.surface(x, z)), op).y; }, bow = at(0, L), st = at(0, -L), lt = at(v.W * .45, 0), rt = at(-v.W * .45, 0), low = v.H * (.34 + v.sink * v.sink * .012), y = Math.max(f, wy + (bow + st) / 2 - low); v.y = damp(v.y, y, v.sink < 1 ? 5 : 3, dt); const up = v.y > f + .1; v.pitch = damp(v.pitch || 0, up ? -Math.atan2(bow - st, L * 2) + Math.min(.42, .06 + v.sink * .03) : 0, 2, dt); v.roll = damp(v.roll || 0, up ? Math.atan2(lt - rt, v.W * .9) : 0, 2, dt); } if (rnd() < dt * 26 && v.sink < 14) { const x = v.x + (rnd() - .5) * v.W, z = v.z + (rnd() - .5) * v.L * .7; if (v.y + v.H > wy) this.px?.puff(x, wy + .05, z, { k: 5, vy: .5, g: 2, s: .14, gs: .6, r: .95, gr: 1, b: 1, a: .5, t: .8 }); else this.px?.ripple(x, wy + .03, z, .5 + rnd() * .5, 1, rnd() < .5 ? 1 : 0); } if (P.car === v) { P.y = v.y; if (v.sink > 4.5) g.unboard?.(); }
       if (v.sink > 26 && P.car !== v) { this.cars.splice(this.cars.indexOf(v), 1); v.sink = 0; v.pitch = 0; const q = this.dry || g.dry?.(); if ((v.mine || v.owned) && q) { v.x = q[0]; v.z = q[1]; v.h = q[2]; v.y = g.surface(v.x, v.z); v.v = 0; v.parked = 1; v.dmg = Math.max(v.dmg || 0, 70); v.fuel = 20; g.toast('Your vehicle was towed out', 'It needs a mechanic', 2600); } else g.fleet.remove(v); } }
     this.bathers(dt, wy);
   }

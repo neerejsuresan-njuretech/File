@@ -2,6 +2,7 @@
 // float. They are pushed by feet, vehicles and one another, and go to sleep when nothing touches them.
 import * as THREE from 'three';
 import { clamp } from './util.js';
+import { swell } from './sea.js';
 const V = THREE.Vector3, hyp = Math.hypot, r = new V(), n = new V(), t = new V(), vr = new V(), c1 = new V(), c2 = new V(), qi = new THREE.Quaternion(), dq = new THREE.Quaternion(), H = 1 / 90;
 export class Body {
   // hx, hy, hz are half sizes; shape is 'box', 'can' (stands on its round end) or 'ball'
@@ -29,7 +30,7 @@ export class Phys {
   }
   // the same things, moved by Jolt
   jolt(near, dt) {
-    const g = this.g, wy = g.T().waterY ?? -999; for (const b of near) { if (!b.j || !b.awake) continue; if (b.p.y - b.hy < wy) { const wet = clamp((wy - b.p.y + b.hy) / (2 * b.hy)), k = Math.exp(-2.4 * wet * dt); b.v.y += 9.8 / b.dens * wet * dt; b.v.multiplyScalar(k); b.w.multiplyScalar(k); b.jd = 1; if (!b.wet) { b.wet = 1; if (b.v.y < -1) { g.px?.()?.splash(b.p.x, wy + .02, b.p.z, clamp(-b.v.y, 1.5, 6), .5 + b.R); g.audio.burst(700, .7, .14, .4, 'lowpass'); } } } else b.wet = 0; } this.J.loose(near.filter(b => b.jd), dt); this.J.run(dt); for (const b of near) { const dv = this.J.read(b); if (dv > 1.3) this.knock(b, dv); }
+    const g = this.g, T = g.T(), w0 = T.waterY ?? -999; for (const b of near) { if (!b.j) continue; const wy = w0 > -900 && b.p.y < w0 + 1 && T.depth ? w0 + swell(b.p.x, b.p.z, Math.max(.05, T.depth(b.p.x, b.p.z)), T.open).y : w0; if (!b.awake) { if (b.p.y - b.hy < wy && b.dens < 1 && w0 > -900) b.wake(); else continue; } if (b.p.y - b.hy < wy) { const wet = clamp((wy - b.p.y + b.hy) / (2 * b.hy)), k = Math.exp(-2.4 * wet * dt); b.v.y += 9.8 / b.dens * wet * dt; b.v.multiplyScalar(k); b.w.multiplyScalar(k); b.jd = 1; if (!b.wet) { b.wet = 1; if (b.v.y < -1) { g.px?.()?.splash(b.p.x, wy + .02, b.p.z, clamp(-b.v.y, 1.5, 6), .5 + b.R); g.audio.burst(700, .7, .14, .4, 'lowpass'); } } } else b.wet = 0; } this.J.loose(near.filter(b => b.jd), dt); this.J.run(dt); for (const b of near) { const dv = this.J.read(b); if (dv > 1.3) this.knock(b, dv); }
   }
   sub(b, h) {
     if (!b.awake) return; const g = this.g, wy = g.T().waterY ?? -999; b.v.y -= 9.8 * h; let wet = 0; if (b.p.y - b.hy < wy) { wet = clamp((wy - b.p.y + b.hy) / (2 * b.hy)); b.v.y += 9.8 / b.dens * wet * h; b.v.multiplyScalar(Math.exp(-2.4 * wet * h)); b.w.multiplyScalar(Math.exp(-2.8 * wet * h)); if (!b.wet) { b.wet = 1; if (b.v.y < -1) { g.px?.()?.splash(b.p.x, wy + .02, b.p.z, clamp(-b.v.y, 1.5, 6), .5 + b.R); g.audio.burst(700, .7, .14, .4, 'lowpass'); } } } else b.wet = 0;

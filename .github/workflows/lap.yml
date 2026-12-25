@@ -1,0 +1,47 @@
+name: Trailer on laptops
+on:
+  push:
+    branches: [check-lap]
+permissions:
+  contents: read
+jobs:
+  win:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm i --no-audit --no-fund --no-save playwright@1
+      - run: npx playwright install firefox
+      - run: node tools/lap.mjs
+        continue-on-error: true
+      - run: |
+          git checkout -q --orphan lap-shots
+          git rm -rqf --cached .
+          git add -f got
+          git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm shots
+        shell: bash
+      - uses: actions/upload-artifact@v6
+        with:
+          name: got
+          path: got
+          retention-days: 2
+  save:
+    needs: win
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          path: got
+          merge-multiple: true
+      - run: |
+          git checkout -q --orphan lap-shots && git rm -rqf --cached .
+          git add -f got
+          git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm shots
+          git push -qf origin lap-shots

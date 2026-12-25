@@ -21,6 +21,7 @@ export class News {
   // something happened
   push(t, me) { if (!t || this.L[0]?.t === t) return; const k = about(t), n = { t, b: k?.[1], hot: k?.[2], at: this.stamp(), me }; this.L.unshift(n); this.L.length = Math.min(this.L.length, 14); if (n.hot || me) this.break_(t); }
   mine(id, first) { const a = ABOUT[id]; if (!a) return; const g = this.g, n = { t: a[0], b: a[1], at: this.stamp(), day: this.day(), town: g.where(g.town()), me: 1 }; g.S.press.unshift(n); g.S.press.length = Math.min(g.S.press.length, 6); this.L.unshift(n); this.snap(); this.fame = g.t() + 420; setTimeout(() => this.break_(a[0], 1), 7000); if (first) g.save(); }
+  tell_(t, b) { const g = this.g; g.S.press.unshift({ t, b, at: this.stamp(), day: this.day(), town: g.where(g.town()), me: 1 }); g.S.press.length = Math.min(g.S.press.length, 6); this.L.unshift(g.S.press[0]); this.snap(); this.fame = g.t() + 420; setTimeout(() => this.break_(t, 1), 8000); }
   stamp() { const d = new Date(Date.now() + 5.5 * 36e5); return d.toISOString().slice(11, 16); }
   day() { return new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10); }
   // a photograph of what the camera sees

@@ -28,7 +28,7 @@ export class Feel {
   }
   set(p, k, why, say, sec = 150, you) { p.fe = { k, why, say, till: this.g.t() + sec, you }; p.fk = k; }
   // something happened to them
-  event(p, k, sec) { const e = EVENT[k]; if (e && p) this.set(p, e[0], e[1], e[2], sec || 170, ['hit', 'rob', 'seen'].includes(k)); }
+  event(p, k, sec) { this.g.mind?.()?.note(p, k); const e = EVENT[k]; if (e && p) this.set(p, e[0], e[1], e[2], sec || 170, ['hit', 'rob', 'seen'].includes(k)); }
   // something happened that everybody nearby saw
   shock(x, z, k, r = 16, not) { for (const p of this.g.crowd().list) if (p !== not && !p.st && p.vis && hyp(p.x - x, p.z - z) < r) this.event(p, k, 90 + rnd() * 80); }
   text(p) { const f = this.of(p); return `${NAME[f.k]}${f.why ? ': ' + f.why : ''}`; }

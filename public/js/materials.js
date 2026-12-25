@@ -91,14 +91,15 @@ void room( float lit ) { vec3 N = normalize( vWN ), V = normalize( vW - cameraPo
          if( uReflOn > .5 && uWet > .02 ) { vec2 off = ( n2.rg - .5 ) * .018 * ( 1. - pud ) + rp * .012; vec3 mr = mirror( mix( 3.4, .25, pud ), off ); outgoingLight = mix( outgoingLight, mr, clamp( F * mix( .62 * uWet, 1.15, pud ), 0., .93 ) ); } }\n#include <opaque_fragment>`); }); };
   // rd = (metres from centre line, metres along, half width, kind) kind 1 main, 2 lane, 3 junction, 4 zebra
   road('road', { t: 'asphalt', s: 5, n: 1.0, r: .93 }, `
-     float ac = abs( vR.x ), hw = vR.z; float wear = smoothstep( .30, .62, n2.r * .62 + texture2D( uGrime, vW.xz * .6 ).b * .42 );
+     float kd = floor( vR.w * 2. + .5 ) * .5, ac = abs( vR.x ), hw = vR.z; float wear = smoothstep( .30, .62, n2.r * .62 + texture2D( uGrime, vW.xz * .6 ).b * .42 );
      diffuseColor.rgb *= 1.35 + .75 * n1.r; diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( .66, .66, .68 ), smoothstep( .60, .64, n1.b + n1.g * .12 ) * .7 );
-     float lane = vR.w < 1.5 ? 1.95 : hw * .42; float tr = exp( -pow( ( abs( ac - lane ) - .78 ) / .30, 2. ) ); if( vR.w < 2.5 ) { diffuseColor.rgb *= 1. - tr * .20; diffuseColor.rgb *= 1. - .16 * exp( -pow( ( ac - lane ) / .28, 2. ) ); }
-     float dust = smoothstep( vR.w < 1.5 ? 3.5 : hw - 1.3, hw + .6, ac + n1.r * .9 - .4 ); if( vR.w < 3.5 && vR.w != 3. ) diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .20, .125, .080 ), dust * .55 );
+     float lane = kd < 1.5 ? 1.95 : hw * .42; float tr = exp( -pow( ( abs( ac - lane ) - .78 ) / .30, 2. ) ); if( kd < 2.3 ) { diffuseColor.rgb *= 1. - tr * .20; diffuseColor.rgb *= 1. - .16 * exp( -pow( ( ac - lane ) / .28, 2. ) ); }
+     float dust = smoothstep( kd < 1.5 ? 3.5 : hw - 1.3, hw + .6, ac + n1.r * .9 - .4 ); if( kd < 2.8 ) diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .20, .125, .080 ), dust * .55 );
+     if( kd < 2.8 ) { float ed = ac - hw + sin( vW.x * .83 + sin( vW.z * .61 ) * 1.7 ) * sin( vW.z * .97 + sin( vW.x * .47 ) * 1.9 ) * .22 + sin( vW.x * 3.7 + sin( vW.z * 2.9 ) ) * sin( vW.z * 4.3 + sin( vW.x * 3.1 ) ) * .13 + sin( vW.x * 11.3 + vW.z * 7.9 ) * sin( vW.z * 13.1 - vW.x * 6.7 ) * .05, bk = smoothstep( -.42, -.30, ed ) * ( kd < 1.5 ? .75 : 1. ); vec3 so = vec3( .150, .088, .052 ) * ( .7 + .6 * n1.b + .35 * n2.g ); diffuseColor.rgb = mix( diffuseColor.rgb * ( 1. - .30 * smoothstep( -.62, -.40, ed ) * ( 1. - bk ) ), so, bk ); }
      float aa = fwidth( vR.x ) + .004, al = fwidth( vR.y ) + .01; float mk = 0.;
-     if( vR.w < 1.5 ) { mk = smoothstep( .07 + aa, .07, ac ) * smoothstep( 3. + al, 3., abs( mod( vR.y, 9. ) - 4.5 ) * 2. ); mk = max( mk, smoothstep( .06 + aa, .06, abs( ac - 3.55 ) ) ); }
-     else if( vR.w < 2.5 ) mk = smoothstep( .05 + aa, .05, ac ) * step( mod( vR.y, 6. ), 2. ) * .7;
-     else if( vR.w > 3.5 ) mk = smoothstep( .26 + aa, .25, abs( mod( vR.x + 40., 1. ) - .5 ) );
+     if( kd < 1.5 ) { mk = smoothstep( .07 + aa, .07, ac ) * smoothstep( 3. + al, 3., abs( mod( vR.y, 9. ) - 4.5 ) * 2. ); mk = max( mk, smoothstep( .06 + aa, .06, abs( ac - 3.55 ) ) ); }
+     else if( kd < 2.3 ) mk = smoothstep( .05 + aa, .05, ac ) * step( mod( vR.y, 6. ), 2. ) * .7;
+     else if( kd > 3.5 ) mk = smoothstep( .26 + aa, .25, abs( mod( vR.x + 40., 1. ) - .5 ) );
      mk *= .30 + .70 * wear; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .62, .61, .57 ), mk * .88 );
      pud = smoothstep( .50, .60, n1.b * .62 + n2.r * .16 + smoothstep( hw - 1.8, hw - .2, ac ) * .15 + tr * .05 + .055 );`);
   // terrain: vertex colour weights r = grass, g = sand, b = tilled green
@@ -109,7 +110,7 @@ void room( float lit ) { vec3 N = normalize( vWN ), V = normalize( vW - cameraPo
      pud = smoothstep( .62, .72, n1.b * .72 + n2.r * .18 ) * ( 1. - gw * .8 ) * step( vColor.g, .3 );`);
   { const m = M.ground, f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.uniforms.uGrassC = { value: tex.grass_c }; s.uniforms.uSandC = { value: tex.sand_c }; rep(s, '#include <common>', '#include <common>\nuniform sampler2D uGrassC,uSandC;'); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', ''); }; }
   // ------- plants: wind, light through leaves
-  const leaf = (k, map, o = {}) => { const m = new S({ map, side: THREE.DoubleSide, alphaTest: .42, roughness: o.r ?? .52, vertexColors: !!o.vc, color: o.c ?? 0xffffff, envMapIntensity: o.e ?? .55 }); m.alphaToCoverage = q.msaa > 0;
+  const leaf = (k, map, o = {}) => { const m = new S({ map, side: THREE.DoubleSide, alphaTest: .42, roughness: o.r ?? .52, vertexColors: !!o.vc, color: o.c ?? 0xffffff, envMapIntensity: o.e ?? .38 }); m.alphaToCoverage = q.msaa > 0;
     use(m, 'leaf' + k + (q.msaa > 0), s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime,uWind;attribute float sway;').replace('#include <begin_vertex>', `#include <begin_vertex>
        { vec3 io = vec3( 0. );\n#ifdef USE_INSTANCING\n io = instanceMatrix[3].xyz;\n#endif\n float ph = io.x * .37 + io.z * .23; float w = sin( uTime * 1.1 + ph ) * .6 + sin( uTime * 2.7 + ph * 2. + position.x ) * .25; transformed.x += w * sway * uWind; transformed.z += cos( uTime * 1.5 + ph ) * sway * .5 * uWind; transformed.y += sin( uTime * 3.4 + position.x * 2. + position.z * 1.7 + ph ) * sway * .28 * uWind; }`);
       rep(s, '#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= 1.0 + .7 * texture2D( uNoise, vW.xz * .02 + vW.y * .01 ).r;' + (o.tint || ''));

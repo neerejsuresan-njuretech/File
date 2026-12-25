@@ -2,11 +2,11 @@
 // is invented. What you choose is remembered: somebody you frightened will not help you later, and somebody you left alone may not live.
 const hyp = Math.hypot;
 export const TITLE = 'The Black River', ML = 'കറുത്ത പുഴ';
-const WHO = {
+export const WHO = {
   maya: ['Leena', 'f2', 'Sunny’s widow', '#2b3f6b'], beena: ['Beena', 'f1', 'sub-inspector, off duty', '#4c5a4a'], shibu: ['Shibu', 'm1', 'driver', '#8f9ab0'], kuri: ['Kuriachan', 'm2', 'owner of Blackwater Sands', '#ffffff']
 };
 // a scene: who you meet, how far away, what they say, and what you can answer. A choice is [words, reply, flags, money, next chapter]
-const CH = {
+export const CH = {
   m1: { n: 1, t: 'A message', who: 'maya', d: 70, call: ['Unknown number', '“Sunny is dead. They are calling it a drowning. It was not. You were his friend, so come. Alone.”'], hi: 'നീ വന്നല്ലോ.|You came.', say: ['Leena has not slept. She keeps looking past your shoulder.', '“He swam in that river every day of his life. They found him face down in two feet of water, with his shoes on. Sunny never wore shoes to the river.”', '“He kept the books for Kuriachan. Sand, land, lorries that only move at night. Last week he told me he had copied something. Then he stopped sleeping.”'], ch: [['“I will find out who did it.”', '“Then God help you. His room key. Start there.”', { heart: 1 }, 0, 'room'], ['“This is dangerous. What is in it for me?”', 'She looks at you for a long time, then pushes some notes into your hand. “He said you were his friend.”', { greed: 1 }, 1500, 'room'], ['“Go to the police.”', '“The inspector ate at Kuriachan’s house on Sunday. Take the key.”', { law: 1 }, 0, 'room']] },
   room: { n: 2, t: 'The dead man’s room', d: 110, act: 'Search Sunny’s room', say: ['The door has already been forced. The mattress is cut open. Somebody was here before you, and in a hurry.', 'They did not know him, though. Behind the calendar from the ration shop there is a loose brick. Behind the brick, a school notebook full of numbers, lorry plates and initials.', 'On the last page, one line, underlined twice: “K. paid for the bridge man too. If I am dead, it was not an accident.”'], ch: [['Take the notebook', 'It is heavier than it should be. Then you hear shoes on the stairs.', { book: 1 }, 0, 'thugs'], ['Photograph every page and put it back', 'Forty-one photographs. The brick slides home just as you hear shoes on the stairs.', { book: 1, copy: 1 }, 0, 'thugs']] },
   thugs: { n: 3, t: 'Shoes on the stairs', fight: 2, d: 0, hi: 'ആ പുസ്തകം ഇങ്ങ് താ, പട്ടീ!|Give us that book, you son of a bitch!', goal: 'Beat them, or run until you lose them', next: 'beena' },
@@ -19,7 +19,7 @@ const CH = {
   last: { n: 10, t: 'For Sunny', fight: 3, d: 0, hi: 'അവനെ തീർക്കെടാ!|Finish him!', goal: 'Finish it', next: 'end' },
   end: { n: 10, t: 'The morning after', d: 0, end: 1 }
 };
-const END = {
+export const END = {
   law: ['Justice', 'She comes out of the dark with six people she chose herself, from four different districts. Kuriachan finishes his peanuts before he stands up. It takes two years, three judges and one retrial. The word “accident” is struck from the report, and somebody finally writes down the word Sunny wrote first.', 25000],
   blood: ['Blood', 'It is over in the time it takes a kettle to boil. You wash your hands in the river he died in, and they still do not feel clean. No one ever asks you about it. That is the worst part. In the tea shop, people stop talking when you sit down.', 0],
   money: ['Money', 'The trunk is as heavy as they say. You count it once, and never again. In March there is a new man at the sand yard, with a gold watch, and one morning he sends a car for you. He would like to buy you a cup of tea.', 0],

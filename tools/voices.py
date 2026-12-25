@@ -6,7 +6,8 @@ import numpy as np
 D = json.load(open('lines.json')); os.makedirs('out', exist_ok=True)
 M = {'m': PiperVoice.load('m/ml_IN-arjun-medium.onnx'), 'f': PiperVoice.load('m/ml_IN-meera-medium.onnx')}; E = PiperVoice.load('m/en_GB-vctk-medium.onnx'); ids = json.load(open('m/en_GB-vctk-medium.onnx.json'))['speaker_id_map']
 # who reads what: speaker, pitch, pace
-CAST = {'narrator': ('p259', .96, 1.10), 'hero': ('p251', 1.0, 1.02), 'maya': ('p248', 1.0, 1.08), 'leena': ('p248', 1.0, 1.08), 'beena': ('p248', .93, .98), 'shibu': ('p251', 1.07, .96), 'kuri': ('p376', .88, 1.10)}
+CAST = {'narrator': ('p259', .96, 1.10), 'hero': ('p251', 1.0, 1.02), 'maya': ('p248', 1.0, 1.08), 'leena': ('p248', 1.0, 1.08), 'beena': ('p248', .93, .98), 'shibu': ('p251', 1.07, .96), 'kuri': ('p376', .88, 1.10),
+        'bindhu': ('p248', .97, .96), 'rema': ('p248', 1.06, 1.02), 'thampi': ('p251', .88, 1.08), 'sulai': ('p376', 1.02, 1.04), 'pulikkal': ('p376', .82, 1.16)}
 def pcm(v, t, **k):
     a = [c.audio_int16_array for c in v.synthesize(t, syn_config=SynthesisConfig(**k))]; x = np.concatenate(a).astype(np.float32) / 32768; e = np.where(np.abs(x) > .012)[0]
     return x[max(0, e[0] - 900):e[-1] + 2200] if len(e) else x[:0]

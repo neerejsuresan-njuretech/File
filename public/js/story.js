@@ -44,7 +44,7 @@ export class Story {
   }
   mark() { const g = this.g, c = this.c; if (this.at) g.guide(this.at, this.label()); }
   label() { const c = this.c; return c.who ? 'Meet ' + WHO[c.who][0] : c.act || c.goal || c.t; }
-  msg(from, t, f) { const g = this.g; g.audio.tone(880, .12, .07); g.audio.tone(1175, .16, .06, .13); g.sheet(`<div class="who"><h2>${from}</h2><b>${TITLE}</b></div><p class="tale">${t}</p><button class="b w" data-k="ok">${f ? 'Go there' : 'Put the phone away'}</button>${f ? '<button class="b g w" data-k="no">Later</button>' : ''}`, ev => { const k = ev.target.closest('button')?.dataset.k; if (!k) return; g.sheet(); if (k === 'ok') f?.(); }); }
+  msg(from, t, f) { const g = this.g; g.audio.tone(880, .12, .07); g.audio.tone(1175, .16, .06, .13); g.sheet(`<div class="who"><h2>${from}</h2><b>${TITLE}</b></div><p class="tale">${t}</p><button class="b w" data-k="ok">${f ? 'Go there' : 'Put the phone away'}</button>${f ? '<button class="b g w" data-k="no">Later</button>' : ''}`, ev => { const k = ev.target.closest('button')?.dataset.k; if (!k) return; g.sheet(); if (k === 'ok') f?.(); }); g.voice().page(t); }
   go(k, quiet) { this.s.at = k; this.s.told = 0; this.wait = quiet ? 14 : 7; this.T = null; this.drop(); this.at = null; this.g.save(); }
   // thugs come from behind; you can beat them or lose them
   brawl(c) {
@@ -72,12 +72,12 @@ export class Story {
     const g = this.g, c = this.c, last = i >= L.length - 1, head = `<div class="who"><h2>${c.t}</h2><b>Chapter ${c.n}</b></div>`; const T0 = g.T(); g.sheet(`${head}<p class="tale">${L[i]}</p>${last ? ch.map((o, k) => `<button class="b${k ? ' g' : ''} w" data-c="${k}">${o[0]}</button>`).join('') : '<button class="b w" data-c="n">Go on</button>'}`, ev => {
       const k = ev.target.closest('button')?.dataset.c; if (k == null || g.T() !== T0) return; g.audio.tone(294, .08, .05); if (k === 'n') return this.tell(L, ch, i + 1); const o = ch[+k]; if (o[3] < 0 && g.S.cash + g.S.bank < -o[3]) return g.toast('You do not have that much', g.fmt(-o[3]) + ' needed', 2200);
       Object.assign(this.s.f, Object.fromEntries(Object.entries(o[2]).map(([a, b]) => [a, typeof b === 'number' && b > 0 ? (this.s.f[a] || 0) + b : b]))); if (o[3]) { if (o[3] < 0) { const b = Math.min(g.S.cash, -o[3]); if (b) g.pay(-b, TITLE); if (-o[3] - b) g.pay(o[3] + b, TITLE, true); } else g.pay(o[3], TITLE); g.audio.coin(); } if (o[2].dark) g.feel?.()?.me('sad', 90, 'you are not proud of that'); if (this.p) this.p.play('idle', .4);
-      const nx = o[4], on = () => { g.sheet(); this.go(nx); if (nx === 'thugs' || nx === 'last' || nx === 'end') this.wait = 1.2; }; if (!o[1]) return on(); g.sheet(`${head}<p class="tale">${o[1]}</p><button class="b w" data-c="z">Leave</button>`, e => { if (e.target.closest('[data-c]')) on(); }); this.pend = on;
-    });
+      const nx = o[4], on = () => { g.sheet(); this.go(nx); if (nx === 'thugs' || nx === 'last' || nx === 'end') this.wait = 1.2; }; if (!o[1]) return on(); g.sheet(`${head}<p class="tale">${o[1]}</p><button class="b w" data-c="z">Leave</button>`, e => { if (e.target.closest('[data-c]')) on(); }); g.voice().page(o[0], o[1]); this.pend = on;
+    }); g.voice().page(L[i]);
   }
   finish() {
     const g = this.g, s = this.s, k = s.f.end || 'alone', E = END[k]; s.done = 1; if (!s.ends.includes(k)) s.ends.push(k); if (E[2]) g.pay(E[2], 'Witness reward', true); g.save(); g.audio.tone(147, 1.6, .1); g.audio.tone(220, 1.8, .07, .5); const F = s.f, note = [F.shibu === 'dead' ? 'Shibu did not live to see it.' : 'Shibu is alive, somewhere across the border.', F.forgave ? 'Leena writes to you every Onam.' : F.witness ? 'Leena told the court everything, and did not ask to be forgiven.' : F.left ? 'You never saw Leena again.' : ''].filter(Boolean).join(' ');
-    g.sheet(`<div class="who"><h2>${E[0]}</h2><b>${s.ends.length} of 4 endings</b></div><p class="tale">${E[1]}</p><p class="tale">${note}</p><p style="font-size:14px;color:#c9d6d3">${TITLE}, ${ML}. All people and events in it are invented.</p><button class="b w" data-k="x">Back to the town</button>`, ev => { if (ev.target.closest('[data-k]')) g.sheet(); });
+    g.sheet(`<div class="who"><h2>${E[0]}</h2><b>${s.ends.length} of 4 endings</b></div><p class="tale">${E[1]}</p><p class="tale">${note}</p><p style="font-size:14px;color:#c9d6d3">${TITLE}, ${ML}. All people and events in it are invented.</p><button class="b w" data-k="x">Back to the town</button>`, ev => { if (ev.target.closest('[data-k]')) g.sheet(); }); g.voice().page(E[1]);
   }
   again() { this.g.S.story = { at: 'm1', f: {}, on: 1, told: 1, ends: this.s.ends }; this.T = null; this.wait = 0; this.begin(); this.mark(); this.g.save(); }
   app() {

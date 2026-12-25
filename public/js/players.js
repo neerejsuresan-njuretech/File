@@ -5,7 +5,7 @@ import { clamp, damp, angDiff } from './util.js';
 const num = (v, a, b) => Number.isFinite(v) ? clamp(v, a, b) : 0, txt = (s, n) => typeof s === 'string' ? s.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').trim().slice(0, n) : '';
 import { WATERLINE as WL } from './body.js';
 const WET = new Set(['swim', 'crawl', 'tread', 'dive']);
-const MOVES = { wave: 2.6, jump: 1.1, talk: 2.6, punchL: .5, punchR: .5, kick: .85, bat: .6, shot: .3, hit: .4, fall: 3 }, POSES = new Set(['sit', 'guard', 'block', 'aim', 'handsup', 'cuff', 'swim', 'crawl', 'tread', 'dive']);
+const MOVES = { wave: 2.6, jump: 1.1, talk: 2.6, punchL: .5, punchR: .5, kick: .85, bat: .6, shot: .3, hit: .4, fall: 3, laugh: 3.4, cry: 4.4, shy: 3.2, fume: 3, cower: 2.8, cheer: 3, namaste: 2.6 }, POSES = new Set(['sit', 'guard', 'block', 'aim', 'handsup', 'cuff', 'swim', 'crawl', 'tread', 'dive']);
 const LOOKS = ['m3', 'm1', 'f1', 'f3', 'm2', 'f2', 'hero', 'm6', 'm7', 'm8', 'm9', 'f4', 'f5', 'f7']; const HEX = /^#[0-9a-f]{6}$/i;
 export { LOOKS, txt };
 export class Players {

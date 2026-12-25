@@ -11,7 +11,7 @@ export class Folk {
   fame() { const f = this.g.S.fame, k = this.g.town(); return f[k] ||= { up: 0, down: 0 }; }
   // p remembers what the player did; everybody else hears of it a little later
   note(p, k, tell = true) {
-    const S = this.g.S, w = GOOD[k] || -BAD[k] || 0; if (!w || !p?.id) return; const m = this.mem(p) || { w: 0, n: 0 }; if (w < 0 !== m.w < 0 && m.w) m.w = w < 0 ? w : m.w + w; else m.w = clamp(m.w + w, -9, 9); m.k = k; m.n++; m.t = Date.now(); S.mem[p.id] = m; const K = Object.keys(S.mem); if (K.length > 240) delete S.mem[K[0]]; if (w < 0) this.g.rel(p, w * 9);
+    const S = this.g.S, w = GOOD[k] || -BAD[k] || 0; if (!w || !p?.id) return; const m = this.mem(p) || { w: 0, n: 0 }; if (w < 0 !== m.w < 0 && m.w) m.w = w < 0 ? w : m.w + w; else m.w = clamp(m.w + w, -9, 9); this.g.feel?.()?.event(p, k); m.k = k; m.n++; m.t = Date.now(); S.mem[p.id] = m; const K = Object.keys(S.mem); if (K.length > 240) delete S.mem[K[0]]; if (w < 0) this.g.rel(p, w * 9);
     if (tell) this.word.push({ at: this.g.t() + 25 + rnd() * 30, up: w > 0 ? w : 0, down: w < 0 ? -w : 0, town: this.g.town() });
   }
   about(p) { const m = this.mem(p); return m ? `You remember that the player ${WORDS[m.k]}${m.n > 1 ? `, and has crossed your path ${m.n} times` : ''}.` : ''; }

@@ -21,7 +21,7 @@ export function relief(m, tex, depth, size, level) {
     f.call(m, s, r); s.uniforms.uHgt = { value: h }; const put = (a, b) => { s.fragmentShader = s.fragmentShader.replace(a, () => b); };
     put('#include <map_fragment>', `
      float rfd = length( vViewPosition ), rk = smoothstep( ${far}., ${(far * .35).toFixed(1)}, rfd ), rh = 1.; vec2 rUv = vMapUv;
-     { vec3 a1 = dFdx( vW ), a2 = dFdy( vW ); vec2 u1 = dFdx( vMapUv ), u2 = dFdy( vMapUv ); if( rk > .01 ) {
+     { vec3 a1 = dFdx( vW ), a2 = dFdy( vW ); vec2 u1 = dFdx( vMapUv ), u2 = dFdy( vMapUv ); if( rk > .01 && uDet > .8 ) {
        vec3 N = normalize( vWN ), p2 = cross( a2, N ), p1 = cross( N, a1 ), T = p2 * u1.x + p1 * u2.x, B = p2 * u1.y + p1 * u2.y; float iv = inversesqrt( max( max( dot( T, T ), dot( B, B ) ), 1e-20 ) ); vec3 V = normalize( cameraPosition - vW ); float vz = max( abs( dot( N, V ) ), .16 ), lod = clamp( log2( rfd * .3 ), 0., 4. );
        vec2 full = - vec2( dot( T, V ), dot( B, V ) ) * iv / vz * ${(depth / size).toFixed(6)} * rk, st = full / ${n}.; float z = 0., dz = 1. / ${n}., h0 = 1. - textureLod( uHgt, rUv, lod ).r, hp = h0;
        for( int i = 0; i < ${n}; i ++ ) { if( z >= h0 ) break; hp = h0; rUv += st; z += dz; h0 = 1. - textureLod( uHgt, rUv, lod ).r; }

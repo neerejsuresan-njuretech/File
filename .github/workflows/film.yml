@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        id: [kuttanad,padma,chaya,face,mall,beach,walk,bike,swim,shop,rainsuv,metro,chase,crash,fire,theyyam,kathakali,munnar,temple,plane,title]
+        id: [padma,chaya,face,beach,walk,swim,shop,title,temple,theyyam,kathakali,fire]
         f: [w,v]
     steps:
       - uses: actions/checkout@v6
@@ -44,4 +44,4 @@ jobs:
           git checkout -q --orphan film-shots && git rm -rqf --cached .
           git add -f got
           git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Trailer shots"
-          git push -qf origin film-shots
+          git push -qf origin film-shots:film-shots-2

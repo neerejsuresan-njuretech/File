@@ -1,0 +1,22 @@
+name: Photoscans
+on:
+  push:
+    branches: [scans]
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm i --no-audit --no-fund --no-save sharp @gltf-transform/core@4 @gltf-transform/functions@4 @gltf-transform/extensions@4 meshoptimizer
+      - run: node tools/scans.mjs
+      - run: |
+          git checkout -q --orphan scan-out && git rm -rqf --cached .
+          git add -f out
+          git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Photoscans"
+          git push -qf origin scan-out

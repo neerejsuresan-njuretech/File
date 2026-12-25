@@ -7,12 +7,17 @@ permissions:
 jobs:
   kit:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v6
       - run: |
+          W=$PWD; cd /tmp; B=https://github.com/effekseer/Effekseer/releases/download/1808
+          curl -fsSLO $B/SHA256SUMS; curl -fsSLO $B/Effekseer1.80.8Linux.zip; curl -fsSLO $B/EffekseerForWebGL1.80.8.zip; sha256sum --ignore-missing -c SHA256SUMS | sed 's/^/RESULT sum /'
+          mkdir t w; unzip -q Effekseer1.80.8Linux.zip -d t; unzip -q EffekseerForWebGL1.80.8.zip -d w; find t -maxdepth 3 | head -30 | sed 's/^/RESULT t /'; find w -type f | grep -v -i -E 'png$' | head -50 | sed 's/^/RESULT w /'
           git clone -q --depth 1 https://github.com/effekseer/Effekseer E
-          cat E/docs/readme_sample.txt | sed 's/^/RESULT sam /' | head -60
-          for d in E/Release/Sample/*/; do echo "RESULT dir $d"; ls "$d" | head -40 | sed 's/^/RESULT   /'; done
-          head -40 E/Release/Sample/01_Suzuki01/README.md | sed 's/^/RESULT rm /'
-          find E/Release -type f | sed 's/.*\.//' | sort | uniq -c | sort -rn | head | sed 's/^/RESULT ext /'
-          curl -s https://api.github.com/repos/effekseer/Effekseer/releases?per_page=6 | python3 -c "import json,sys;[print('RESULT rel',r['tag_name'],a['name'],a['size']) for r in json.load(sys.stdin) for a in r['assets']]"
+          sudo apt-get install -y -q xvfb libgtk-3-0 libgl1 libglu1-mesa libopenal1 >/dev/null 2>&1
+          grep -rn '"-cui"\|"-e"\|"-in"' E/Dev/Editor --include=*.cs | head | sed 's/^/RESULT cli /'
+          X=$(find $PWD/t -type f -name 'Effekseer' | head -1); echo "RESULT exe $X"; [ -n "$X" ] && chmod +x "$X"; mkdir -p $W/out/efk
+          for f in E/Release/Sample/*/*.efkproj E/Release/Sample/01_Suzuki01/*/*.efkproj; do d=$(dirname "$f" | sed 's#E/Release/Sample/##; s#/#_#g; s/01_//'); n=$(basename "$f" .efkproj); mkdir -p $W/out/efk/$d; cp -r "$(dirname "$f")"/{Texture,Model,texture} $W/out/efk/$d/ 2>/dev/null; (cd $(dirname "$X") && timeout 60 xvfb-run -a "$X" -cui -in "/tmp/$f" -e "$W/out/efk/$d/$n.efk") > log 2>&1 || true; s=$(stat -c %s $W/out/efk/$d/$n.efk 2>/dev/null); echo "RESULT conv $d $n ${s:-FAIL $(tail -c 200 log | tr '\n' ' ')}"; done
+          mkdir -p $W/out/web; find w -type f \( -name 'effekseer*' -o -iname '*licen*' \) -exec cp {} $W/out/web/ \; ; du -sh $W/out/* | sed 's/^/RESULT du /'
+          cd $W; git checkout -q --orphan kit-out2; git rm -rqf --cached . ; git add -f out; git -c user.name=kit -c user.email=noreply@anthropic.com commit -qm kit; git push -qf origin kit-out2

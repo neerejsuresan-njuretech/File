@@ -1,0 +1,11 @@
+# True City: The Mirror World
+
+> A living Kerala in your browser. Walk and drive through 49 towns, talk to people in Malayalam, rent a home, open a shop, and play with friends. Free, no download. By Njure Entertainments.
+
+An early version, for adults (18+): it has violence, crime and strong language. Made by Njure Entertainments, part of Njure Group in Kozhikode, Kerala, India.
+
+Play: https://play.njuregroup.in/
+
+- Runs in the browser on phones, tablets and computers. Nothing to install.
+- 49 real towns of Kerala, with the sun where it is over the real place at that moment.
+- Townspeople who talk in Malayalam, homes to rent, shops to open, and other players in the same world.

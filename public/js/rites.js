@@ -50,7 +50,7 @@ export class Rites {
   stop(quiet) { const P = this.g.P; if (P) P.rite = null; const o = this.on; this.on = null; if (o) { for (const p of o.L) this.g.crowd()?.part(p); if (!quiet) this.show(''); } if (this.me) { this.me = 0; this.b = null; this.i = 0; this.t = 0; } }
   leave() { if (this.on || this.me) { const m = this.me; this.stop(); if (m) this.home(); this.show(''); } else this.g.P.rite = null; }
   press(k) {
-    const g = this.g, b = this.b; if (g.P.rite?.tk) return g.corner?.().press(k); if (k === 'x') return this.leave(); if (!this.me || !b) return; const A = g.audio; this.idle = 0;
+    const g = this.g, b = this.b; if (g.P.rite?.wk) return g.works().press(k); if (g.P.rite?.tk) return g.corner?.().press(k); if (k === 'x') return this.leave(); if (!this.me || !b) return; const A = g.audio; this.idle = 0;
     if (k === 'fire') { b.fire = b.fire ? 0 : 1; b.fire ? A.burst(900, .6, .2, .25) : A.thud(1); if (!b.fire && this.i < 5 && b.leaf && b.milk) this.i = 5; }
     if (k === 'leaf' && !b.leaf) { b.add('leaf'); A.burst(2600, 1, .12, .3); g.hero().once('reach', 1.2, .15); } if (k === 'milk' && !b.milk) { b.add('milk'); b.add('sugar'); A.burst(700, 1, .12, .5, 'lowpass'); }
     if (k === 'pull') { this.i = 6; this.t = 0; } if (k === 'cup') { this.i = 7; this.t = 0; }
@@ -78,7 +78,7 @@ export class Rites {
   alt() { const p = this.g.place(); return p.biome === 'hills' ? 1450 : 12; }
   open(T) { this.T = T; this.kp = null; if (!T.tea) return; const t = T.tea, hw = t.w / 2, c = Math.cos(t.a), s = Math.sin(t.a), k = t.keeper.p, W = (x, z, y = t.keeper.p[1]) => { const X = x - (-hw + 2.75), Z = z - (-t.d + 1.55); return [k[0] + c * X + s * Z, y, k[2] - s * X + c * Z]; }; this.a = t.a; this.F = k[1]; this.spot = W(-hw + 2.86, -t.d + 1.90); this.potAt = W(-hw + 2.80, -t.d + 2.42, k[1] + .97); this.side = W(-hw + 4.55, -t.d + 3.2); this.side2 = W(-hw + 3.75, -t.d + 1.5); this.cupAt = W(-hw + 3.1, -t.d + 2.72, k[1] + .97); this.done = W(-hw + 2.62, -t.d + 2.74, k[1] + .97); }
   step(dt) {
-    const g = this.g, P = g.P, T = g.T(); if (T !== this.T) { this.stop(1); this.open(T); } if (this.on) this.lead(dt); if (T.tea && !T.photo) this.stove(dt); else if (this.kit) this.kit.g.visible = false; if (!this.on && !this.me && !this.near && !P.rite?.tk) this.show('');
+    const g = this.g, P = g.P, T = g.T(); if (T !== this.T) { this.stop(1); this.open(T); } if (this.on) this.lead(dt); if (T.tea && !T.photo) this.stove(dt); else if (this.kit) this.kit.g.visible = false; if (!this.on && !this.me && !this.near && !P.rite?.tk && !g.works?.()?.pan) this.show('');
   }
   lead(dt) {
     const o = this.on, g = this.g, P = g.P, S = o.R.S; if (g.crime().lv || P.car || P.ride) return this.stop(); const st = S[o.i], fresh = o.t === 0; o.t += dt; const seatY = p => [p[0], p[1], p[2]];

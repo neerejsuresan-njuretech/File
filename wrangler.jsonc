@@ -9,9 +9,10 @@
   // The game itself: everything in public/. Only /api/ and the trailer reach the server code.
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/video/*"] },
   // One live world that all players share, with a small database for shop fronts.
-  "durable_objects": { "bindings": [{ "name": "WORLD", "class_name": "World" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["World"] }],
+  "durable_objects": { "bindings": [{ "name": "WORLD", "class_name": "World" }, { "name": "ACCOUNTS", "class_name": "Accounts" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["World"] }, { "tag": "v2", "new_sqlite_classes": ["Accounts"] }],
   // Townspeople's typed replies. Remove this line to use only the replies written into the game.
   "ai": { "binding": "AI" },
+  // Email sign-in needs two secrets, set in the dashboard: GMAIL_USER and GMAIL_APP_PASSWORD. Without them the game says that it is not open yet.
   "observability": { "enabled": true }
 }

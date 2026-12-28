@@ -1,8 +1,11 @@
 // True City server. The game files are served straight from public/; this code only answers /api/.
 //   /api/live     one WebSocket per player: who is where, chat, gifts, shared incidents, shop fronts
 //   /api/news     real Kerala headlines, titles and links only
+//   /api/login, code, me, save, logout, forget   signing in with an email address, and the saved game
 //   /api/reply    what a townsperson answers when a player types to them
 import { DurableObject } from 'cloudflare:workers';
+import { account } from './accounts.js';
+export { Accounts } from './accounts.js';
 
 const MAX_PLAYERS = 120, MAX_PER_ADDRESS = 30, MAX_MESSAGE = 4600, ROOM = 'kerala';
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -32,6 +35,7 @@ export default {
     if (url.pathname === '/api/health') return json({ ok: true });
     if (url.pathname === '/api/news' && req.method === 'GET') return headlines(req, ctx);
     if (!sameSite(req)) return json({ error: 'forbidden' }, 403);
+    { const r = await account(req, env, url.pathname); if (r) return r; }
     const world = env.WORLD.get(env.WORLD.idFromName(ROOM));
     if (url.pathname === '/api/live') {
       if (req.headers.get('Upgrade') !== 'websocket') return json({ error: 'expected a WebSocket' }, 426);

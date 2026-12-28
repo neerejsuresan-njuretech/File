@@ -1,0 +1,19 @@
+name: Surface photographs
+on:
+  push:
+    branches: [skins]
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm i --no-audit --no-fund --no-save sharp
+      - run: node tools/skins.mjs
+      - run: |
+          git checkout -q --orphan skin-out && git rm -rqf --cached .
+          git add -f out
+          git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Surfaces"
+          git push -qf origin skin-out

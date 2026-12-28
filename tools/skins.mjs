@@ -1,0 +1,8 @@
+import fs from 'fs'; import sharp from 'sharp'; fs.mkdirSync('out', { recursive: true });
+const UA = { headers: { 'user-agent': 'true-city-game/1.0 (surface photographs, CC0)' } }, j = u => fetch(u, UA).then(r => r.json());
+const all = await j('https://api.polyhaven.com/assets?t=textures'); const L = Object.entries(all).map(([k, v]) => [k, (v.categories || []).join('/'), (v.tags || []).slice(0, 8).join(',')]);
+const want = L.filter(e => /plaster|roof|metal|concrete|wall|asphalt|road|brick|tiles|pavement|stone/.test(e[1] + e[0])); fs.writeFileSync('out/list.txt', want.map(e => e.join(' | ')).join('\n'));
+// contact sheet of small pictures, to choose by eye
+const pick = want.filter(e => /plaster|roof|corrugat|asphalt|worn|moss|damp|peel|painted|paint|concrete|slab|paving|laterite|rust|dirty|old/.test(e[0] + e[2])).slice(0, 150), W = 12, S = 150, C = [];
+let n = 0; for (const [k] of pick) { try { const b = Buffer.from(await (await fetch(`https://cdn.polyhaven.com/asset_img/thumbs/${k}.png?width=150&height=150`, UA)).arrayBuffer()); const im = await sharp(b).resize(S, S).flatten().composite([{ input: Buffer.from(`<svg width="150" height="150"><rect y="134" width="150" height="16" fill="#000c"/><text x="3" y="146" font-size="11" font-family="sans-serif" fill="#fff">${k.slice(0, 26)}</text></svg>`) }]).png().toBuffer(); C.push({ input: im, left: n % W * S, top: Math.floor(n / W) * S }); n++; } catch (e) { console.log(k, e.message); } }
+await sharp({ create: { width: W * S, height: Math.ceil(n / W) * S, channels: 3, background: '#222' } }).composite(C).jpeg({ quality: 82 }).toFile('out/sheet.jpg'); console.log(n);

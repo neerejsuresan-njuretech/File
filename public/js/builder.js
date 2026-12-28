@@ -40,7 +40,12 @@ export class Builder {
       yield;
       const g = new THREE.BufferGeometry(), n = P.p.length / 3; g.setAttribute('position', new THREE.Float32BufferAttribute(P.p, 3)); g.setAttribute('normal', new THREE.Int8BufferAttribute(P.n.map(x => Math.round(x * 127)), 3, true)); g.setAttribute('uv', new THREE.Float32BufferAttribute(P.u, 2));
       g.setAttribute('color', new THREE.Float32BufferAttribute(P.c, 3)); if (P.r.length) g.setAttribute('rd', new THREE.Float32BufferAttribute(P.r, 4)); g.setIndex(n > 65535 ? new THREE.Uint32BufferAttribute(P.i, 1) : new THREE.Uint16BufferAttribute(P.i, 1));
-      const m = new THREE.Mesh(g, M[P.mat]); if (!m.material) throw Error('no material ' + P.mat); const road = P.mat === 'road' || P.mat === 'ground'; m.castShadow = !road && P.mat !== 'wire' && P.mat !== 'paver'; m.receiveShadow = true; if (!road && P.mat !== 'paver' && P.mat !== 'wire' && P.mat !== 'ground') m.layers.enable(1); m.matrixAutoUpdate = false; group.add(m); tris += P.i.length / 3;
+      const big = P.i.length > 24000, L = big ? tiles(g, P) : [g]; for (const g of L) { const m = new THREE.Mesh(g, M[P.mat]); if (!m.material) throw Error('no material ' + P.mat); const road = P.mat === 'road' || P.mat === 'ground'; m.castShadow = !road && P.mat !== 'wire' && P.mat !== 'paver'; m.receiveShadow = true; if (!road && P.mat !== 'paver' && P.mat !== 'wire' && P.mat !== 'ground') m.layers.enable(1); m.matrixAutoUpdate = false; group.add(m); } tris += P.i.length / 3;
     } return tris;
   }
+}
+// A town's walls share one set of points but are cut into squares, so that only the squares in view, or near enough to throw a shadow, are drawn.
+function tiles(g, P, S = 130) {
+  const p = P.p, I = P.i, by = new Map(); for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, k = Math.floor(p[a] / S) * 4096 + Math.floor(p[a + 2] / S); let L = by.get(k); if (!L) by.set(k, L = []); L.push(I[t], I[t + 1], I[t + 2]); } if (by.size < 2) return [g];
+  const wide = p.length / 3 > 65535; return [...by.values()].map(L => { const e = new THREE.BufferGeometry(); for (const k in g.attributes) e.setAttribute(k, g.attributes[k]); e.setIndex(wide ? new THREE.Uint32BufferAttribute(L, 1) : new THREE.Uint16BufferAttribute(L, 1)); let a = 1e9, b = -1e9, c = 1e9, d = -1e9, m = 1e9, n = -1e9; for (const i of L) { const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2]; if (x < a) a = x; if (x > b) b = x; if (y < c) c = y; if (y > d) d = y; if (z < m) m = z; if (z > n) n = z; } e.boundingSphere = new THREE.Sphere(new THREE.Vector3((a + b) / 2, (c + d) / 2, (m + n) / 2), Math.hypot(b - a, d - c, n - m) / 2 + .5); return e; });
 }

@@ -74,7 +74,8 @@ void room( float lit ) { vec3 N = normalize( vWN ), V = normalize( vW - cameraPo
   // lamps and screens indoors shine by day too
   M.glow = use(new S({ ...V, color: 0, emissive: 0xffffff, emissiveIntensity: 1 }), 'glow', s => rep(s, '#include <emissivemap_fragment>', 'totalEmissiveRadiance = vColor * ( 4.2 - uNight * 1.6 );'));
   M.lamp = use(new S({ ...V, color: 0, emissive: 0xffffff, emissiveIntensity: 1 }), 'lamp', s => rep(s, '#include <emissivemap_fragment>', 'totalEmissiveRadiance = vColor * ( .35 + uNight * 9. );'));
-  M.wire = new S({ color: 0x0a0a0a, roughness: .8 });
+  // a cable is thinner than a dot of the screen when it is far away: it is kept one dot wide and grows faint instead of breaking up
+  M.wire = new S({ color: 0x0a0a0a, roughness: .8, transparent: true, depthWrite: false }); M.wire.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWf;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float d = length((modelViewMatrix * vec4(position, 1.)).xyz), r = d * .00105; vWf = clamp(.016 / r, .22, 1.); transformed += normal * max(0., r - .013); }'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWf;').replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a *= vWf;'); };
   // ------- roads with markings, wheel polish, puddles and real mirrored reflections
   const refl = `
    vec3 mirror( float blur, vec2 off ) { vec4 p = uReflM * vec4( vW, 1. ); vec2 uv = p.xy / p.w + off; vec3 c = textureLod( uRefl, uv, blur ).rgb * .34; float st = .006 * blur; c += textureLod( uRefl, uv + vec2( 0., st * 2. ), blur ).rgb * .24; c += textureLod( uRefl, uv + vec2( 0., st * 5. ), blur + .4 ).rgb * .18; c += textureLod( uRefl, uv - vec2( 0., st * 2. ), blur ).rgb * .24; return min( c, vec3( 14. ) ); }

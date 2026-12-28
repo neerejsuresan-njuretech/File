@@ -39,7 +39,7 @@ export class Sky {
       float hs(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
       float fbm(vec2 p){vec4 a=texture2D(uNoise,p*.011);vec4 b=texture2D(uNoise,p*.037+.3);vec4 c=texture2D(uNoise,p*.12+.7);vec4 e=texture2D(uNoise,p*.41);return a.b*.50+b.r*.27+c.r*.15+e.g*.08;}
       void main(){vec3 r=normalize(d);vec3 u=vec3(r.x,max(r.y,0.),r.z);vec3 c=look(normalize(u+vec3(0,.001,0)));
-        float g=dot(c,vec3(.33));c=mix(c,vec3(g)*vec3(.86,.93,1.),gloom*.8)*(1.-gloom*.35);
+        {float g0=dot(c,vec3(.25,.5,.25));c=mix(c,vec3(g0)*vec3(.98,1.02,1.08),.24*(1.-night));}float g=dot(c,vec3(.33));c=mix(c,vec3(g)*vec3(.86,.93,1.),gloom*.8)*(1.-gloom*.35);
         c+=night*mix(vec3(.010,.013,.022),vec3(.0022,.0035,.009),smoothstep(0.,.5,r.y));
         // stars and moon
         if(night>.02&&r.y>0.){vec3 q=floor(r*260.);float h=hs(q);float s=smoothstep(.9975,1.,h)*smoothstep(.55,.1,length(fract(r*260.)-.5));c+=night*(1.-cloud*.9)*s*vec3(.9,.95,1.)*1.6*smoothstep(0.,.3,r.y)*(.6+.4*sin(uTime*3.+h*900.));

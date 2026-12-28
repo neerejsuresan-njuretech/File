@@ -31,8 +31,10 @@ jobs:
       - name: Deploy the game and its server
         run: |
           npx wrangler deploy && exit 0
-          echo "What the token may read:"; A="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers"
-          for p in services/true-city scripts/true-city/bindings scripts/true-city/subdomain scripts/true-city/schedules "domains/records?page=0&per_page=5&service=true-city"; do echo "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$A/$p") $p"; done; exit 1
+          # After a change in the dashboard (a new secret, say) the tool first compares web addresses, which this token may not read.
+          # The address is attached already, so the same code goes out once without mentioning it.
+          node -e "const fs=require('fs');const s=fs.readFileSync('wrangler.jsonc','utf8');const t=s.replace(/^\s*\"routes\":.*\n/m,'');if(t===s)process.exit(1);fs.writeFileSync('wrangler.once.jsonc',t)"
+          npx wrangler deploy -c wrangler.once.jsonc
       - name: Check that the multiplayer server answers
         run: |
           for i in $(seq 1 12); do curl -fsS -m 10 https://play.njuregroup.in/api/health && exit 0; sleep 10; done

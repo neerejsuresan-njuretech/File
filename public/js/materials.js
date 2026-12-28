@@ -11,7 +11,7 @@ const srgb = ['asphalt', 'paver', 'soil', 'grass', 'sand', 'roof', 'laterite', '
 // photographed surfaces for the regions; the simplest setting does without them and uses the plain ones
 const SKINS = { oldwall: 'plaster', peel: 'plaster', cracks: 'plaster', paintold: 'plaster', block: 'concrete', stonewall: 'laterite', slab: 'concrete', interlock: 'paver', asbestos: 'concrete', clayold: 'roof', rooftile: 'roof' };
 export function textureJobs(aniso, level = 1) {
-  const jobs = []; const add = (key, file, s, rep = true) => jobs.push(async () => { const t = await TL.loadAsync('assets/' + file + '.webp'); if (s) t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; tex[key] = t; });
+  const jobs = []; const add = (key, file, s, rep = true) => jobs.push(async () => { let t; for (let k = 0; ; k++) try { t = await TL.loadAsync('assets/' + file + '.webp' + (k ? '?r=' + k : '')); break; } catch (e) { if (k > 2) throw Error('a picture did not download'); await new Promise(r => setTimeout(r, 700 * 2 ** k)); } if (s) t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; tex[key] = t; });
   for (const n of srgb) { add(n + '_c', n + '_c', 1); add(n + '_n', n + '_n', 0); }
   if (level > 0) for (const n in SKINS) { add(n + '_c', n + '_c', 1); add(n + '_n', n + '_n', 0); }
   for (const n of ['frond', 'banana', 'tuft']) add(n, n, 1, false); add('leaves', 'leaves', 1); add('barkb_c', 'barkb_c', 1); add('barkb_n', 'barkb_n', 0); add('leaf_c', 'leaf_c', 1);

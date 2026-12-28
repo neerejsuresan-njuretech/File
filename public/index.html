@@ -201,7 +201,20 @@ iframe.sv{width:100%;height:300px;border:0;border-radius:10px;background:#000}
 
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
 <script>
-addEventListener('error',e=>{if(!window.tcReady){const d=document.getElementById('err');d.hidden=false;const m=e.message||'';d.textContent=/webgl/i.test(m)?'This browser cannot show 3D graphics. Open the game in an up-to-date Chrome, Edge, Firefox or Safari, with hardware acceleration turned on.':'The game could not start: '+(m||'a file did not load').replace(/\.+$/,'')+'. Check your connection and reload.'}},true);
+// Only a fault that really stops the game is shown. A picture or the trailer that fails is not one of those.
+(()=>{const box=()=>document.getElementById('err'),KEY='tc-retry';
+window.tcFail=m=>{if(window.tcReady)return;const d=box();if(!d)return;d.hidden=false;d.textContent=m+' ';const b=document.createElement('button');b.type='button';b.className='ghost';b.style.cssText='display:block;margin-top:12px';b.textContent='Try again';b.onclick=()=>location.reload();d.append(b)};
+window.tcOk=()=>{window.tcReady=true;const d=box();if(d)d.hidden=true;try{sessionStorage.removeItem(KEY)}catch{}};
+addEventListener('error',e=>{if(window.tcReady||window.tcBoot)return;const t=e.target;
+if(t&&t!==window){if(t.tagName!=='SCRIPT'||!/js\/(main|host)\.js/.test(t.src||''))return;let n=2;try{n=+sessionStorage.getItem(KEY)||0;sessionStorage.setItem(KEY,n+1)}catch{}if(n<2){setTimeout(()=>location.reload(),1200+n*2500);return}tcFail('Part of the game did not download. Check your connection.');return}
+const m=e.message||'';if(e.filename&&!e.filename.startsWith(location.origin))return;if(/webgl/i.test(m))return tcFail('This browser cannot show 3D graphics. Open the game in an up-to-date Chrome, Edge, Firefox or Safari, with hardware acceleration turned on.');setTimeout(()=>{if(!window.tcBoot)tcFail('The game could not start: '+m.replace(/\.+$/,'')+'.')},1500)},true);
+// The game's own files are asked for again when the connection drops or goes quiet half way.
+const real=window.fetch.bind(window),QUIET=20000,wait=t=>new Promise(r=>setTimeout(r,t));
+window.fetch=async(q,o)=>{let u;try{u=new URL(typeof q==='string'?q:q.url||q,location.href)}catch{return real(q,o)}
+if(typeof q!=='string'||o&&(o.signal||o.method&&o.method!=='GET')||u.origin!==location.origin||u.pathname.startsWith('/api/'))return real(q,o);
+let last;for(let k=0;k<4;k++){const c=new AbortController();let w;const alive=()=>{clearTimeout(w);w=setTimeout(()=>c.abort(),QUIET)};try{alive();const r=await real(q,{...o,signal:c.signal,...(k>1?{cache:'reload'}:{})});if(r.status>=500||r.status===429)throw Error('server '+r.status);if(!r.ok||!r.body){clearTimeout(w);return r}
+const rd=r.body.getReader(),P=[];let n=0;for(;;){alive();const{done,value}=await rd.read();if(done)break;P.push(value);n+=value.length}clearTimeout(w);const B=new Uint8Array(n);let i=0;for(const p of P){B.set(p,i);i+=p.length}const h=new Headers(r.headers);h.delete('content-encoding');h.delete('content-length');return new Response(B,{status:r.status,headers:h})}catch(e){clearTimeout(w);last=e;if(k<3){window.tcSlow?.();if(navigator.onLine===false)await new Promise(r=>{addEventListener('online',r,{once:true});setTimeout(r,15000)});await wait(600*2**k)}}}
+throw last&&last.name!=='AbortError'?last:Error('the connection is too slow')}})();
 </script>
 <script src="js/host.js"></script>
 <script type="module" src="js/trailer.js"></script>

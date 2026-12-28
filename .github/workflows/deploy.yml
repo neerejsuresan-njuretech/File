@@ -29,7 +29,10 @@ jobs:
           node-version: 24
       - run: npm ci --no-audit --no-fund
       - name: Deploy the game and its server
-        run: npx wrangler deploy
+        run: |
+          npx wrangler deploy && exit 0
+          echo "What the token may read:"; A="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers"
+          for p in services/true-city scripts/true-city/bindings scripts/true-city/subdomain scripts/true-city/schedules "domains/records?page=0&per_page=5&service=true-city"; do echo "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$A/$p") $p"; done; exit 1
       - name: Check that the multiplayer server answers
         run: |
           for i in $(seq 1 12); do curl -fsS -m 10 https://play.njuregroup.in/api/health && exit 0; sleep 10; done

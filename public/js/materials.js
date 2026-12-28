@@ -4,12 +4,16 @@ import { busPaint } from './bus.js';
 import { relief } from './relief.js';
 import { U } from './util.js';
 import { finish } from './fx.js';
+import { Builder } from './builder.js';
 const TL = new THREE.TextureLoader();
 export const tex = {};
 const srgb = ['asphalt', 'paver', 'soil', 'grass', 'sand', 'roof', 'laterite', 'bark', 'hedge', 'plaster', 'concrete', 'brick', 'tile', 'floor', 'wood'];
-export function textureJobs(aniso) {
+// photographed surfaces for the regions; the simplest setting does without them and uses the plain ones
+const SKINS = { oldwall: 'plaster', peel: 'plaster', cracks: 'plaster', paintold: 'plaster', block: 'concrete', stonewall: 'laterite', slab: 'concrete', interlock: 'paver', asbestos: 'concrete', clayold: 'roof', rooftile: 'roof' };
+export function textureJobs(aniso, level = 1) {
   const jobs = []; const add = (key, file, s, rep = true) => jobs.push(async () => { const t = await TL.loadAsync('assets/' + file + '.webp'); if (s) t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; tex[key] = t; });
   for (const n of srgb) { add(n + '_c', n + '_c', 1); add(n + '_n', n + '_n', 0); }
+  if (level > 0) for (const n in SKINS) { add(n + '_c', n + '_c', 1); add(n + '_n', n + '_n', 0); }
   for (const n of ['frond', 'banana', 'tuft']) add(n, n, 1, false); add('leaves', 'leaves', 1); add('barkb_c', 'barkb_c', 1); add('barkb_n', 'barkb_n', 0); add('leaf_c', 'leaf_c', 1);
   for (const n of ['water_n', 'noise', 'grime']) add(n, n, 0); return jobs;
 }
@@ -21,7 +25,7 @@ const worldPos = s => s.replace('#include <common>', '#include <common>\n' + WOR
   #endif
   vW = ( modelMatrix * wp4 ).xyz; vWN = normalize( mat3( modelMatrix ) * wn ); }`);
 const HEAD = `#include <common>
-varying vec3 vW;varying vec3 vWN;uniform sampler2D uNoise,uGrime,uRefl,uWaterN;uniform float uTime,uWet,uRain,uNight,uReflOn;uniform vec3 uSun,uSunCol;uniform mat4 uReflM;
+varying vec3 vW;varying vec3 vWN;uniform sampler2D uNoise,uGrime,uRefl,uWaterN;uniform float uTime,uWet,uRain,uNight,uReflOn,uMoss;uniform vec3 uSoil;uniform vec3 uSun,uSunCol;uniform mat4 uReflM;
 //TCDECL
 `;
 function use(mat, key, edit) {
@@ -37,7 +41,8 @@ const weather = (amt, glow) => s => {
      float streak = smoothstep( .58, .92, g1.r * .72 + g2.b * .40 ) * side * smoothstep( .2, 2.5, vW.y ); float top = smoothstep( .5, .8, g2.r ) * smoothstep( .6, 1., vWN.y );
      float splash = smoothstep( 1.1, .0, vW.y + g1.g * .5 - .2 ) * side;
      diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( .30, .30, .27 ), clamp( streak * .72 + top * .5, 0., .8 ) * float( ${amt} ) );
-     diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * .35 + vec3( .13, .066, .034 ), splash * .62 * float( ${amt} ) );
+     diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * .35 + vec3( .13, .066, .034 ) * uSoil, splash * .62 * float( ${amt} ) );
+     { float mo = uMoss * ( smoothstep( 1.7, .0, vW.y + g2.g * 1.6 - .9 ) * side + .8 * smoothstep( .45, .75, g2.b ) * smoothstep( .5, .95, abs( vWN.y ) ) * step( 0., vWN.y ) ) * smoothstep( .30, .62, g1.b * .6 + g2.r * .5 ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .085, .115, .040 ) * ( .7 + g1.r * .8 ), clamp( mo * .75 * float( ${amt} ), 0., .8 ) ); }
      diffuseColor.rgb *= .90 + .2 * g2.r; diffuseColor.rgb *= 1. - uWet * mix( .18, .42, max( vWN.y, 0. ) ); }`);
   rep(s, '#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
    roughnessFactor = mix( roughnessFactor, max( .12, roughnessFactor * .42 ), uWet * mix( .35, 1., max( vWN.y, 0. ) ) );`);
@@ -46,9 +51,11 @@ const weather = (amt, glow) => s => {
 const PRB = (s, n) => s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 _pbr;varying vec3 vP;' + (n || '')).replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=_pbr;');
 export function makeMaterials(q) {
   use.level = q.level; const S = THREE.MeshStandardMaterial, V = { vertexColors: true }; const M = {};
+  const twice = (w, k = .61) => s => { w(s); rep(s, '#include <map_fragment>', `#include <map_fragment>\n { float hz = abs( vWN.x ) > abs( vWN.z ) ? vW.z : vW.x; vec3 tn = texture2D( uNoise, vec2( hz * .037, vW.y * .05 + .2 ) ).rgb; vec4 t2 = texture2D( map, vec2( -vMapUv.x, vMapUv.y ) * ${k} + vec2( .37, .19 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, t2.rgb, smoothstep( .42, .58, tn.r * .6 + tn.g * .4 ) ); float lm = dot( diffuseColor.rgb, vec3( .33 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .62, .60, .55 ), smoothstep( .40, .66, tn.b ) * .55 * smoothstep( .1, .3, lm + tn.g * .3 ) ); }`); };
   const std = (k, size, o = {}, edit = weather(1)) => { const { t = k, ns = 1, ...r } = o; const m = new S({ ...V, map: tex[t + '_c'], normalMap: tex[t + '_n'], roughness: .88, ...r }); m.map = tex[t + '_c'].clone(); m.normalMap = tex[t + '_n'].clone(); m.map.repeat.set(1 / size, 1 / size); m.normalMap.repeat.copy(m.map.repeat); m.normalScale.set(ns, ns); return M[k] = use(m, 'std' + k, edit); };
   std('plaster', 2.2, { ns: 1.1 }, weather(.72)); std('concrete', 3, { ns: 1.1 }); std('brick', 1.15, { ns: 1.2 }); std('laterite', 1.7, { ns: 1.2, roughness: .95 }); std('roof', 2.5, { ns: 1.3, roughness: .82 }, weather(.55));
   std('tile', 2, { roughness: .45 }, weather(.35)); std('wood', 1.6, { roughness: .62 }, weather(.25)); std('paver', 1.5, { ns: .9, roughness: .9 }, weather(.5));
+  Builder.alias = q.level > 0 && tex.oldwall_c ? null : SKINS; if (!Builder.alias) { std('oldwall', 4.6, { ns: 1 }, twice(weather(.5))); std('peel', 3.4, { ns: 1.2 }, twice(weather(.45), .73)); std('cracks', 3.6, { ns: 1.2 }, twice(weather(.4), .7)); std('paintold', 3.1, { ns: .8, roughness: .8 }, weather(.75)); std('block', 1.9, { ns: 1.2, roughness: .95 }); std('stonewall', 2.4, { ns: 1.3, roughness: .92 }, weather(.8)); std('slab', 2.7, { ns: 1, roughness: .93 }, weather(.6)); std('interlock', 1.7, { ns: 1, roughness: .9 }, weather(.5)); std('asbestos', 2.2, { ns: 1.2, roughness: .9 }, weather(.8)); std('clayold', 3.1, { ns: 1.3, roughness: .85 }, weather(.55)); std('rooftile', 4.2, { ns: 1.3, roughness: .92 }, weather(.4)); }
   std('inside', 2.6, { t: 'plaster', ns: .7 }, weather(.12, '.05 + uNight * .34')); std('floorin', 1.6, { t: 'tile', roughness: .4 }, weather(.1, '.03 + uNight * .20'));
   // rooms people can walk into: clean paint, clear display glass and mirrors
   M.room = use(new S({ ...V, roughness: .93, envMapIntensity: .75 }), 'room', s => rep(s, '#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * ( .05 + uNight * .30 );')); M.case = new S({ color: 0xdff0ee, roughness: .05, metalness: 0, transparent: true, opacity: .16, envMapIntensity: 1.6, depthWrite: false }); M.mirror = new S({ color: 0xcfd8da, roughness: .06, metalness: 1, envMapIntensity: 1 });
@@ -84,29 +91,29 @@ void room( float lit ) { vec3 N = normalize( vWN ), V = normalize( vW - cameraPo
     if (o.vc) m.vertexColors = true; if (o.po) { m.polygonOffset = true; m.polygonOffsetFactor = o.po; m.polygonOffsetUnits = o.po; }
     M[k] = use(m, 'road' + k, s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 rd;varying vec4 vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=rd;');
       rep(s, '#include <common>', '#include <common>\nvarying vec4 vR;' + refl);
-      rep(s, '#include <map_fragment>', `#include <map_fragment>\n float pud = 0.; vec3 n1 = texture2D( uNoise, vW.xz * .021 ).rgb, n2 = texture2D( uNoise, vW.zx * .13 ).rgb; ${body}
+      rep(s, '#include <map_fragment>', `#include <map_fragment>\n float pud = 0., even = 0.; vec3 n1 = texture2D( uNoise, vW.xz * .021 ).rgb, n2 = texture2D( uNoise, vW.zx * .13 ).rgb; ${body}
        pud = clamp( pud, 0., 1. ) * smoothstep( .15, .8, uWet ); diffuseColor.rgb *= mix( 1., .42, uWet ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .020, .018, .015 ), pud * .72 );`);
       rep(s, '#include <roughnessmap_fragment>', `float roughnessFactor = mix( ${o.r ?? .92} - n2.g * .08, .34, uWet ); roughnessFactor = mix( roughnessFactor, .05, pud );`);
-      rep(s, '#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n vec2 rp = uRain > .01 ? ripple( vW.xz ) : vec2( 0. ); vec3 upV = ( viewMatrix * vec4( normalize( vec3( rp.x * .35, 1., rp.y * .35 ) ), 0. ) ).xyz; normal = normalize( mix( normal, upV, clamp( pud * .97 + uWet * .45, 0., .985 ) ) );`);
+      rep(s, '#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n vec2 rp = uRain > .01 ? ripple( vW.xz ) : vec2( 0. ); vec3 upV = ( viewMatrix * vec4( normalize( vec3( rp.x * .35, 1., rp.y * .35 ) ), 0. ) ).xyz; normal = normalize( mix( normal, upV, even * .82 ) ); normal = normalize( mix( normal, upV, clamp( pud * .97 + uWet * .45, 0., .985 ) ) );`);
       rep(s, '#include <opaque_fragment>', `{ vec3 vd = normalize( vViewPosition ); float nv = clamp( dot( vd, ( viewMatrix * vec4( 0., 1., 0., 0. ) ).xyz ), 0., 1. ); float F = .03 + .97 * pow( 1. - nv, 4.2 );
          if( uReflOn > .5 && uWet > .02 ) { vec2 off = ( n2.rg - .5 ) * .018 * ( 1. - pud ) + rp * .012; vec3 mr = mirror( mix( 3.4, .25, pud ), off ); outgoingLight = mix( outgoingLight, mr, clamp( F * mix( .62 * uWet, 1.15, pud ), 0., .93 ) ); } }\n#include <opaque_fragment>`); }); };
   // rd = (metres from centre line, metres along, half width, kind) kind 1 main, 2 lane, 3 junction, 4 zebra
   road('road', { t: 'asphalt', s: 5, n: 1.0, r: .93 }, `
      float kd = floor( vR.w * 2. + .5 ) * .5, ac = abs( vR.x ), hw = vR.z; float wear = smoothstep( .30, .62, n2.r * .62 + texture2D( uGrime, vW.xz * .6 ).b * .42 );
-     diffuseColor.rgb *= 1.35 + .75 * n1.r; diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( .66, .66, .68 ), smoothstep( .60, .64, n1.b + n1.g * .12 ) * .7 );
+     { vec3 n3 = texture2D( uNoise, vW.zx * .0083 + .31 ).rgb; even = smoothstep( .36, .52, n3.g * .65 + n1.b * .4 ); vec3 gr = texture2D( uNoise, vW.xz * 1.7 ).rgb; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .078, .076, .073 ) * ( .72 + .56 * gr.r ) * ( .8 + .5 * n3.r ), even * .85 ); /* newer tar laid over the old, with a straight joint */ float pat = step( .62, fract( sin( floor( vR.y / 11. ) * 12.9 + floor( vW.x * .02 ) * 7.7 ) * 437.5 ) ) * step( 0., vR.x * ( fract( floor( vR.y / 11. ) * .37 ) - .5 ) ) * step( kd, 2.8 ) * smoothstep( .7, .95, hw - ac + n1.r * .3 ) * step( 2.6, hw ) * smoothstep( .0, .06, abs( vR.x ) - .02 ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .036, .035, .035 ) * ( .9 + .5 * gr.g ) * 1.35, pat * .5 ); even = max( even, pat ); } diffuseColor.rgb *= 1.35 + .75 * n1.r; diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( .66, .66, .68 ), smoothstep( .60, .64, n1.b + n1.g * .12 ) * .7 );
      float lane = kd < 1.5 ? 1.95 : hw * .42; float tr = exp( -pow( ( abs( ac - lane ) - .78 ) / .30, 2. ) ); if( kd < 2.3 ) { diffuseColor.rgb *= 1. - tr * .20; diffuseColor.rgb *= 1. - .16 * exp( -pow( ( ac - lane ) / .28, 2. ) ); }
      float dust = smoothstep( kd < 1.5 ? 3.5 : hw - 1.3, hw + .6, ac + n1.r * .9 - .4 ); if( kd < 2.8 ) diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .20, .125, .080 ), dust * .55 );
-     if( kd < 2.8 ) { float ed = ac - hw + sin( vW.x * .83 + sin( vW.z * .61 ) * 1.7 ) * sin( vW.z * .97 + sin( vW.x * .47 ) * 1.9 ) * .22 + sin( vW.x * 3.7 + sin( vW.z * 2.9 ) ) * sin( vW.z * 4.3 + sin( vW.x * 3.1 ) ) * .13 + sin( vW.x * 11.3 + vW.z * 7.9 ) * sin( vW.z * 13.1 - vW.x * 6.7 ) * .05, bk = smoothstep( -.42, -.30, ed ) * ( kd < 1.5 ? .75 : 1. ); vec3 so = vec3( .150, .088, .052 ) * ( .7 + .6 * n1.b + .35 * n2.g ); diffuseColor.rgb = mix( diffuseColor.rgb * ( 1. - .30 * smoothstep( -.62, -.40, ed ) * ( 1. - bk ) ), so, bk ); }
+     if( kd < 2.8 ) { float ed = ac - hw + sin( vW.x * .83 + sin( vW.z * .61 ) * 1.7 ) * sin( vW.z * .97 + sin( vW.x * .47 ) * 1.9 ) * .22 + sin( vW.x * 3.7 + sin( vW.z * 2.9 ) ) * sin( vW.z * 4.3 + sin( vW.x * 3.1 ) ) * .13 + sin( vW.x * 11.3 + vW.z * 7.9 ) * sin( vW.z * 13.1 - vW.x * 6.7 ) * .05, bk = smoothstep( -.42, -.30, ed ) * ( kd < 1.5 ? .75 : 1. ); vec3 so = vec3( .150, .088, .052 ) * uSoil * ( .7 + .6 * n1.b + .35 * n2.g ); diffuseColor.rgb = mix( diffuseColor.rgb * ( 1. - .30 * smoothstep( -.62, -.40, ed ) * ( 1. - bk ) ), so, bk ); }
      float aa = fwidth( vR.x ) + .004, al = fwidth( vR.y ) + .01; float mk = 0.;
      if( kd < 1.5 ) { mk = smoothstep( .07 + aa, .07, ac ) * smoothstep( 3. + al, 3., abs( mod( vR.y, 9. ) - 4.5 ) * 2. ); mk = max( mk, smoothstep( .06 + aa, .06, abs( ac - 3.55 ) ) ); }
      else if( kd < 2.3 ) mk = smoothstep( .05 + aa, .05, ac ) * step( mod( vR.y, 6. ), 2. ) * .7;
      else if( kd > 3.5 ) mk = smoothstep( .26 + aa, .25, abs( mod( vR.x + 40., 1. ) - .5 ) );
-     mk *= .30 + .70 * wear; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .62, .61, .57 ), mk * .88 );
+     mk *= ( .16 + .72 * wear ) * ( 1. - .75 * smoothstep( .5, .66, n1.g * .6 + n2.b * .5 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .62, .61, .57 ), mk * .88 );
      pud = smoothstep( .50, .60, n1.b * .62 + n2.r * .16 + smoothstep( hw - 1.8, hw - .2, ac ) * .15 + tr * .05 + .055 );`);
   // terrain: vertex colour weights r = grass, g = sand, b = tilled green
   road('ground', { t: 'soil', s: 4, n: .6, r: .97, vc: true }, `
      vec3 gc = mix( texture2D( uGrassC, vW.xz / 1.7 ).rgb, texture2D( uGrassC, vW.zx / 5.3 ).rgb, .45 ) * vec3( 1.28, 1.2, 1.02 ), sc = texture2D( uSandC, vW.xz / 4. ).rgb; float gw = smoothstep( .28, .62, vColor.r + ( n1.r - .5 ) * .9 + ( n2.r - .5 ) * .35 );
-     vec3 so = mix( vec3( dot( diffuseColor.rgb, vec3( .4 ) ) ), diffuseColor.rgb, .74 ) * ( .72 + .5 * n1.b ); gc *= mix( vec3( 1. ), vec3( 1.35, 1.12, .62 ), smoothstep( .45, .8, n1.b ) * .7 ); vec3 far = mix( gc, vec3( .066, .092, .030 ) * ( .7 + n1.r * .7 ), smoothstep( 40., 160., length( vViewPosition ) ) * .7 );
+     vec3 so = mix( vec3( dot( diffuseColor.rgb, vec3( .4 ) ) ), diffuseColor.rgb, .74 ) * uSoil * ( .72 + .5 * n1.b ); gc *= mix( vec3( 1. ), vec3( 1.35, 1.12, .62 ), smoothstep( .45, .8, n1.b ) * .7 ); vec3 far = mix( gc, vec3( .066, .092, .030 ) * ( .7 + n1.r * .7 ), smoothstep( 40., 160., length( vViewPosition ) ) * .7 );
      { vec3 lf = texture2D( uLeafC, vW.zx / 2.9 ).rgb; float lw = smoothstep( .56, .74, n2.b * .6 + n1.g * .5 ) * ( 1. - smoothstep( 25., 60., length( vViewPosition ) ) ); so = mix( so, lf * .85, lw * .75 ); far = mix( far, lf * .75, lw * .45 ); } vec3 c0 = mix( so, far, gw ); c0 = mix( c0, sc * vec3( .66, .62, .56 ) * ( .78 + .34 * n1.r ) * ( 1. - .45 * uCau.z * smoothstep( uCau.x + .42, uCau.x + .1, vW.y ) ), smoothstep( .35, .65, vColor.g + ( n2.r - .5 ) * .2 ) ); c0 = mix( c0, gc * vec3( 1.25, 1.9, .55 ), vColor.b ); diffuseColor.rgb = c0 * 1.25;
      pud = smoothstep( .62, .72, n1.b * .72 + n2.r * .18 ) * ( 1. - gw * .8 ) * step( vColor.g, .3 );`);
   { const m = M.ground, f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.uniforms.uGrassC = { value: tex.grass_c }; s.uniforms.uSandC = { value: tex.sand_c }; s.uniforms.uLeafC = { value: tex.leaf_c }; rep(s, '#include <common>', '#include <common>\nuniform sampler2D uGrassC,uSandC,uLeafC;'); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', ''); }; }

@@ -4,7 +4,7 @@ export class Builder {
   constructor(chunk = 130) { this.chunk = chunk; this.parts = new Map(); this.boxes = []; this.at(0, 0, 0, 0); this.uo = 0; }
   at(x, y, z, a) { const b = this.base; if (b) { const c = Math.cos(b.a), n = Math.sin(b.a), dx = x - b.ox, dz = z - b.oz; x = b.x + c * dx + n * dz; z = b.z - n * dx + c * dz; y += b.y || 0; a += b.a; } this.t = { x, y, z, c: Math.cos(a), s: Math.sin(a), a }; return this; }
   W(x, y, z) { const t = this.t; return [t.x + t.c * x + t.s * z, t.y + y, t.z - t.s * x + t.c * z]; }
-  part(mat) { const k = mat + '|' + Math.floor((this.t.z + 2000) / this.chunk) + (this.t.x > 60 ? 'e' : this.t.x < -70 ? 'w' : ''); let p = this.parts.get(k); if (!p) this.parts.set(k, p = { mat, p: [], n: [], u: [], c: [], r: [], i: [] }); return p; }
+  part(mat) { mat = Builder.alias?.[mat] || mat; const k = mat + '|' + Math.floor((this.t.z + 2000) / this.chunk) + (this.t.x > 60 ? 'e' : this.t.x < -70 ? 'w' : ''); let p = this.parts.get(k); if (!p) this.parts.set(k, p = { mat, p: [], n: [], u: [], c: [], r: [], i: [] }); return p; }
   quad(mat, pts, n, uv, col = [1, 1, 1], rd) {
     { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; if ((u[1] * v[2] - u[2] * v[1]) * n[0] + (u[2] * v[0] - u[0] * v[2]) * n[1] + (u[0] * v[1] - u[1] * v[0]) * n[2] < 0) { pts = [...pts].reverse(); uv = [...uv].reverse(); if (Array.isArray(col[0])) col = [...col].reverse(); if (rd) rd = [...rd].reverse(); } }
     const P = this.part(mat), b = P.p.length / 3, t = this.t, nx = t.c * n[0] + t.s * n[2], nz = -t.s * n[0] + t.c * n[2];

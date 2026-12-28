@@ -65,7 +65,7 @@ export class Sky {
   update(date, lat, lon, w, force, fix) {
     if (fix) this.sun.copy(fix); else sunVector(date, lat, lon, this.sun); const alt = Math.asin(this.sun.y) / R; const night = smooth(2, -9, alt); U.uNight.value = Math.max(smooth(4, -5, alt), 0); U.uSun.value.copy(this.sun);
     const gloom = clamp(smooth(.72, 1, w.cloud) * .85 + w.rain * .3); U.uCloud.value = w.cloud; this.u.gloom.value = gloom;
-    const haze = 1.0 + w.fog * 5 + w.cloud * .8; const T = transmit(Math.max(this.sun.y, -.02), haze); const vis = smooth(-1.5, 1.5, alt);
+    const haze = 1.9 + w.fog * 5 + w.cloud * .9; const T = transmit(Math.max(this.sun.y, -.02), haze); const vis = smooth(-1.5, 1.5, alt);
     this.u.sunT.value.setRGB(...T.map(x => x * vis)); this.u.moon.value.set(-this.sun.x * .8 + .25, Math.max(.35, -this.sun.y), -this.sun.z * .8 + .2).normalize();
     const day = alt > -3; const L = this.light;
     if (day) { L.color.setRGB(...T); L.intensity = 10.6 * vis * (1 - gloom * .93) * lerp(1, .8, w.cloud); this.dir = this.sun; } else { L.color.setRGB(.55, .68, 1); L.intensity = .62 * smooth(-3, -9, alt) * (1 - gloom * .8); this.dir = this.u.moon.value; }
@@ -77,7 +77,7 @@ export class Sky {
       const hz = this.horizon(haze, gloom, night, w); this.scene.fog.color.copy(hz); U.uFogC.value.copy(hz);
       this.u.disc.value = 0; const env = this.pm.fromScene(this.envScene, 0, .1, 100); this.u.disc.value = 1; if (this.env) this.env.dispose(); this.env = env; this.scene.environment = env.texture;
     }
-    this.scene.fog.density = lerp(.00105, .0021, w.cloud * .6 + w.rain * .4) + w.fog * .0085 + w.rain * .0012; U.uFogD.value = this.scene.fog.density;
+    this.scene.fog.density = lerp(.00155, .0026, w.cloud * .6 + w.rain * .4) + w.fog * .0085 + w.rain * .0012; U.uFogD.value = this.scene.fog.density;
     this.scene.environmentIntensity = lerp(1.62, 1.4, gloom); const day1 = 1 - night, k1 = night > .5 ? 0 : (1 - gloom) * day1 * smooth(-2, 14, alt); this.hemi.intensity = night * .34 + k1 * .75; this.hemi.color.setRGB(lerp(1, .42, k1), lerp(1, .52, k1), lerp(1, .68, k1)); this.hemi.groundColor.setRGB(lerp(.091, .46, k1), lerp(.058, .27, k1), lerp(.033, .15, k1)); this.alt = alt; this.night = night; this.gloom = gloom;
     // photographic exposure follows the light level
     this.exposure = lerp(lerp(.86, 1.2, gloom), lerp(3.3, 2.8, gloom), smooth(9, -8, alt)) * lerp(1, 1.02, smooth(35, 5, alt) * (1 - night));

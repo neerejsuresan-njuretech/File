@@ -80,7 +80,7 @@ export class Sky {
     this.scene.fog.density = lerp(.00155, .0026, w.cloud * .6 + w.rain * .4) + w.fog * .0085 + w.rain * .0012; U.uFogD.value = this.scene.fog.density;
     this.scene.environmentIntensity = lerp(1.62, 1.4, gloom); const day1 = 1 - night, k1 = night > .5 ? 0 : (1 - gloom) * day1 * smooth(-2, 14, alt); this.hemi.intensity = night * .34 + k1 * .75; this.hemi.color.setRGB(lerp(1, .42, k1), lerp(1, .52, k1), lerp(1, .68, k1)); this.hemi.groundColor.setRGB(lerp(.091, .46, k1), lerp(.058, .27, k1), lerp(.033, .15, k1)); this.alt = alt; this.night = night; this.gloom = gloom;
     // photographic exposure follows the light level
-    this.exposure = lerp(lerp(.86, 1.2, gloom), lerp(3.3, 2.8, gloom), smooth(9, -8, alt)) * lerp(1, 1.02, smooth(35, 5, alt) * (1 - night));
+    this.exposure = lerp(lerp(.86, 1.2, gloom), lerp(3.9, 3.3, gloom), smooth(10, -7, alt)) * lerp(1, 1.02, smooth(35, 5, alt) * (1 - night));
   }
   horizon(haze, gloom, night, w) {
     if (!this.px) { this.hrt = new THREE.WebGLRenderTarget(16, 1, { type: THREE.FloatType, depthBuffer: false }); this.px = new Float32Array(64); this.hM = this.lutMesh.material.clone(); this.hM.uniforms = this.lutU; this.hM.fragmentShader = this.hM.fragmentShader.replace('e=v.y*v.y*1.5707963', 'e=.045'); this.hS = new THREE.Scene(); const m = new THREE.Mesh(this.lutMesh.geometry, this.hM); m.frustumCulled = false; this.hS.add(m); }

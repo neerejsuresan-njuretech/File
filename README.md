@@ -67,3 +67,5 @@ Scanned and photo-textured furniture, public domain from Poly Haven, packed by f
 - art.frame-small: James Ray Cock, https://polyhaven.com/a/hanging_picture_frame_03 (CC0)
 - bench.painted: Kirill Sannikov, https://polyhaven.com/a/painted_wooden_bench (CC0)
 - table.side-tall: James Ray Cock, https://polyhaven.com/a/side_table_tall_01 (CC0)
+
+Building fittings (air conditioners, tanks, dishes, grilles, meters) modelled with Sculta, github.com/wrong-nebula/sculta, from tools/sculta.

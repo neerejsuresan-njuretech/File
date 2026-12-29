@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export class Field {
   // hi and lo: { material name: geometry }. L: [x, y, z, turn, size]
   constructor(group, hi, lo, L, mat, o = {}) {
-    this.n = L.length; this.o = o; const n = this.n, D = new THREE.Object3D(), A = this.A = new Float32Array(n * 16), C = this.C = new Float32Array(n * 3); L.forEach(([x, y, z, a, s], i) => { D.position.set(x, y, z); D.rotation.set(0, a, 0); D.scale.setScalar(s); D.updateMatrix(); D.matrix.toArray(A, i * 16); C.set([x, z, s], i * 3); });
+    this.n = L.length; this.o = o; const n = this.n, D = new THREE.Object3D(), A = this.A = new Float32Array(n * 16), C = this.C = new Float32Array(n * 3); L.forEach(([x, y, z, a, s, sx = 1, sy = 1], i) => { D.position.set(x, y, z); D.rotation.set(0, a, 0); D.scale.set(s * sx, s * sy, s); D.updateMatrix(); D.matrix.toArray(A, i * 16); C.set([x, z, s], i * 3); });
     const make = (parts, cast) => { const at = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16).setUsage(THREE.DynamicDrawUsage), ms = []; for (const k in parts) { const m = new THREE.InstancedMesh(parts[k], mat(k), 1); m.instanceMatrix = at; m.count = 0; m.castShadow = cast; m.receiveShadow = true; m.frustumCulled = false; if (o.refl !== false) m.layers.enable(1); group.add(m); ms.push(m); } return { at, ms, n: 0 }; };
     this.hi = make(hi, o.cast !== false); this.lo = lo ? make(lo, o.cast !== false && !!o.far) : null;
   }

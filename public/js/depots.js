@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { clamp, lerp, hash } from './util.js';
 import { along } from './infra.js';
+import { forecourt } from './tourism.js';
 const hyp = Math.hypot, W1 = [1, 1, 1], WHITE = [.86, .86, .83], CREAM = [.84, .74, .52], RED = [.42, .07, .05], GREY = [.6, .59, .56], DARK = [.05, .055, .06], STEEL = [.55, .57, .6], WOOD = [.42, .25, .14], STONE = [.74, .70, .62], CONC = [.6, .59, .55], BLUE = [.05, .16, .36], SEAT = [.1, .22, .34];
 const BIG = /Thiruvananthapuram Central|Kollam Junction|Kottayam|Ernakulam Junction|Ernakulam Town|Aluva|Thrissur|Shoranur Junction|Palakkad Junction|Kozhikode|Kannur|Kasaragod|Alappuzha|Tirur|Guruvayur|Thalassery|Chengannur|Thiruvalla|Varkala|Kayamkulam/;
 // ---------- parts used by both
@@ -111,7 +112,7 @@ export function terminal(A, X, t, port, apron) {
   for (let u = -hw + 5; u < hw; u += 9) for (let zz = -4; zz > -d + 2; zz -= 8) K.lamp(u, zz, H - .12, 1.6); for (const u of [-hw * .6, 0, hw * .6]) { const p = B.W(u, 0, -d / 2); T.lamps.push([p[0], 6, p[2], 1]); }
   // aircraft stands with their bridges
   T.air.stands ||= []; for (const u of W > 100 ? [-bay - 10, bay + 10, bay - 36] : [-bay, bay]) { const k = -d - 27, p = B.W(u, 0, k); if (!on(p[0], p[2]) || T.air.stands.length > 6) continue; T.air.stands.push({ x: p[0], z: p[2], h: a, k: T.air.stands.length % 4 }); const y = 3.0, bx = u + 6.4; B.box('metal', bx - 1.5, bx + 1.5, y, y + 2.8, -d - 15.2, -d, [.82, .83, .84]); B.box('metal', u + 2.05, bx + 1.5, y, y + 2.8, -d - 17.4, -d - 14.6, [.82, .83, .84]); for (let zz = -d - 13; zz < -d - 1; zz += 2.4) B.box('glass', bx + 1.5, bx + 1.53, y + 1, y + 2.1, zz, zz + 1.6, [1, .5, .5]); B.cyl('metal', bx, 0, -d - 13.6, .4, .4, y, 12, [.7, .71, .72]); B.solid(bx - .4, bx + .4, -d - 14, -d - 13.2, 0, 3); B.box('plain', bx - 1.52, bx + 1.52, y + .1, y + .45, -d - 15.22, -d, BLUE, { skip: 'tb' }); }
-  F.front = [...B.W(0, 0, 13), a]; F.x = mid[0]; F.z = mid[1]; F.w = W; F.d = d; F.a = a; F.S = S.style; (T.air.halls ||= []).push(F); (T.halls ||= []).push({ x: mid[0], z: mid[1], a, w: W, d }); T.shops.push({ name: F.name, p: B.W(0, 0, 9) }); return true;
+  F.front = [...B.W(0, 0, 13), a]; F.x = mid[0]; F.z = mid[1]; F.w = W; F.d = d; F.a = a; F.S = S.style; (T.air.halls ||= []).push(F); (T.halls ||= []).push({ x: mid[0], z: mid[1], a, w: W, d }); T.shops.push({ name: F.name, p: B.W(0, 0, 9) }); if (X.palms && !T.air.court) { F.take = (px, pz, pa, w, dd) => claim(A, real, px, pz, pa, w, dd); T.air.court = forecourt(X, F); } return true;
 }
 export const under = (T, x, z) => (T.halls || []).some(h => { const c = Math.cos(h.a), s = Math.sin(h.a), dx = x - h.x, dz = z - h.z; return Math.abs(dx * c - dz * s) < h.w / 2 && Math.abs(dx * s + dz * c) < h.d / 2; });
 // ---------- lettering, and boards that change

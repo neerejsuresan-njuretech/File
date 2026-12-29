@@ -46,12 +46,13 @@ export function busParts(l) {
 }
 // ---------- liveries. The state corporation's red and yellow, its white and blue ordinaries, and the colours Kerala sets for private buses:
 // green in the cities, blue for ordinary services, maroon for limited stops, each with three white lines
-export const LIV = { fp: ['#a80f16', 'Fast Passenger', 'ഫാസ്റ്റ് പാസഞ്ചർ', 1.15, 1], sf: ['#d9251c', 'Super Fast', 'സൂപ്പർ ഫാസ്റ്റ്', 1.4, 1], ord: ['#e9edf0', 'Ordinary', 'ഓർഡിനറി', 1, 1], city: ['#2c8f45', 'City', '', 1, 0], mof: ['#2f86c9', 'Ordinary', '', 1, 0], ls: ['#6d1230', 'Limited Stop', '', 1.15, 0], lp: ['#c23a7a', 'Limited Stop', '', 1.15, 0], lr: ['#c4402a', 'Limited Stop', '', 1.15, 0] };
+export const LIV = { tour: ['#fbfbff', 'Tourist', 'ടൂറിസ്റ്റ്', 2.2, 0], fp: ['#a80f16', 'Fast Passenger', 'ഫാസ്റ്റ് പാസഞ്ചർ', 1.15, 1], sf: ['#d9251c', 'Super Fast', 'സൂപ്പർ ഫാസ്റ്റ്', 1.4, 1], ord: ['#e9edf0', 'Ordinary', 'ഓർഡിനറി', 1, 1], city: ['#2c8f45', 'City', '', 1, 0], mof: ['#2f86c9', 'Ordinary', '', 1, 0], ls: ['#6d1230', 'Limited Stop', '', 1.15, 0], lp: ['#c23a7a', 'Limited Stop', '', 1.15, 0], lr: ['#c4402a', 'Limited Stop', '', 1.15, 0] };
 export const OWNERS = ['Thushara', 'Nila', 'Malabar Star', 'Kairali Rider', 'Chaithanya', 'Pournami', 'Sea Breeze', 'Vayal', 'Ponnus', 'Kasavu', 'Mazhavil', 'Jwala'];
 export const busPaint = `#include <color_fragment>
  { vec3 b0 = diffuseColor.rgb, c = b0, cream = vec3( .93, .60, .10 ), wh = vec3( .86, .86, .84 ); float y = vL.y, z = vL.z; bool face = z > 5.262 - .36 * pow( min( 1., abs( vL.x ) / 1.24 ), 3.4 ) - .2 * pow( clamp( ( y - 2.45 ) / .7, 0., 1. ), 2. ) && abs( vL.x ) < 1.235;
    #define BAND( a, b ) ( smoothstep( a - .008, a + .008, y ) * smoothstep( b + .008, b - .008, y ) )
-   if( b0.r > .72 && b0.g > .7 ) { c = mix( c, vec3( .02, .12, .42 ), clamp( BAND( .4, .86 ) + BAND( 1.0, 1.06 ) + BAND( 2.52, 2.98 ), 0., 1. ) ); }
+   if( b0.r > .93 && b0.b > .95 ) { vec3 vi = vec3( .115, .018, .30 ), go = vec3( .62, .40, .07 ); c = mix( vec3( .88, .88, .90 ), vi, clamp( BAND( 1.02, 1.16 ), 0., 1. ) ); c = mix( c, go, clamp( BAND( 1.19, 1.215 ) + BAND( .965, .99 ), 0., 1. ) ); if( face ) c = mix( vec3( .88, .88, .90 ), vec3( .012 ), clamp( BAND( 1.30, 1.50 ) + step( 2.44, y ) * step( y, 3.02 ), 0., 1. ) ); }
+   else if( b0.r > .72 && b0.g > .7 ) { c = mix( c, vec3( .02, .12, .42 ), clamp( BAND( .4, .86 ) + BAND( 1.0, 1.06 ) + BAND( 2.52, 2.98 ), 0., 1. ) ); }
    else if( b0.r > .55 && b0.g < .1 ) { float w = 1.02 + .30 * sin( z * .55 + .6 ); c = mix( c, cream, clamp( BAND( w, w + .30 ) + step( 2.44, y ), 0., 1. ) ); if( face ) c = mix( cream, b0, clamp( BAND( .4, .84 ) + BAND( 1.22, 1.48 ), 0., 1. ) ); }
    else if( b0.r > .3 && b0.g < .02 ) { c = mix( c, cream, clamp( BAND( 1.10, 1.42 ) + step( 2.44, y ), 0., 1. ) ); if( face ) c = mix( b0, cream, clamp( BAND( .84, 1.48 ) + step( 2.44, y ), 0., 1. ) ); }
    else { c = mix( c, wh, clamp( BAND( .72, .77 ) + BAND( .84, .89 ) + BAND( .96, 1.01 ) + step( 3.045, y ), 0., 1. ) ); }

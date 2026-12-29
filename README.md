@@ -48,3 +48,6 @@ When a daily limit is used up the game keeps working: players carry on alone, an
 Voices in `public/voice/` are made by `tools/lines.mjs` and `tools/voices.py` with Piper: Malayalam from the Indic TTS corpus (IIT Madras), English from VCTK (University of Edinburgh, CC BY 4.0). After changing what people say, make them again.
 
 Third-party licences are in `public/lib/`. Street photos are credited inside the game.
+
+
+Human movement: recordings from the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), created with funding from NSF EIA-0196217; BVH conversion by Bruce Hahne (cgspeed.com). Cut into loops by tools/motion/cap.js.

@@ -36,7 +36,7 @@ export class Loot {
   near() { const P = this.g.P; let b = null, m = 1.35; for (const d of this.L) { if (d.wait) continue; const r = hyp(d.b.p.x - P.x, d.b.p.z - P.z); if (r < m && Math.abs(d.b.p.y - P.y) < 1.3) { m = r; b = d; } } return b; }
   context() { if (this.g.P.car || this.busy) return null; const d = this.near(); return d ? { t: 'Take ' + this.label(d), f: () => this.reach(d) } : null; }
   reach(d) {
-    const g = this.g, P = g.P, h = g.hero(); if (this.busy) return; this.busy = 1; P.v = 0; P.h = Math.atan2(d.b.p.x - P.x, d.b.p.z - P.z); if (!P.swim) { h.once('pick', 1.15, .12); g.emote('pick', 1.0); } g.audio.burst(700, .8, .05, .2);
+    const g = this.g, P = g.P, h = g.hero(); if (this.busy) return; this.busy = 1; P.v = 0; P.h = Math.atan2(d.b.p.x - P.x, d.b.p.z - P.z); if (!P.swim) { h.once('pick', 1.15, .12); { const o = d.b.p; h.touch = { S: 'Right', t: 0, at: .46, hold: .10, end: .95, to: () => o.isVector3 ? o : { ...o } }; } g.emote('pick', 1.0); } g.audio.burst(700, .8, .05, .2);
     setTimeout(() => { this.busy = 0; if (!this.L.includes(d)) return; if (d.owner) { d.wait = 1; this.out.tk = [(this.sq = (this.sq || Math.floor(rnd() * 1e5)) + 1), d.owner, d.n]; setTimeout(() => { d.wait = 0; }, 2500); return; } this.remove(d); this.own(d); }, 430);
   }
   // it is yours now

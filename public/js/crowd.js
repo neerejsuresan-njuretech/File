@@ -35,7 +35,7 @@ export class Crowd {
   clock(p) { return (p.ph + p.sp * (secs() % 1e7)) % (p.L * 2); }
   step1(p) { if (p.rt) { const s = p.u < p.L ? p.u : 2 * p.L - p.u, d = p.u < p.L ? 1 : -1, [x, z, hx, hz] = along(p.rt, s), o = p.o ?? p.off * .5; p.dir = d; p.x = x - hz * o; p.z = z + hx * o; p.h ||= Math.atan2(hx * d, hz * d); p.y = this.town.surface(p.x, p.z); return; } const s = p.u < p.L ? p.u : 2 * p.L - p.u, d = p.u < p.L ? 1 : -1, t = s / p.L, w = p.w, hx = (w.b[0] - w.a[0]) / p.L, hz = (w.b[1] - w.a[1]) / p.L, o = p.o ?? p.off + d * .22; p.dir = d; p.x = lerp(w.a[0], w.b[0], t) - hz * o; p.z = lerp(w.a[1], w.b[1], t) + hx * o; p.h ||= Math.atan2(hx * d, hz * d); p.y = this.town.surface(p.x, p.z); }
   // drop whatever they were busy with
-  unhook(p) { const k = this.talks.find(k => k.a === p || k.b === p); if (k) { if (k.stay) k.busy = 40; else this.end(k); } p.wait = 0; p.look = null; p.talking = 0; }
+  unhook(p) { p.go = null; const k = this.talks.find(k => k.a === p || k.b === p); if (k) { if (k.stay) k.busy = 40; else this.end(k); } p.wait = 0; p.look = null; p.talking = 0; }
   resting(p) { return p.role === 'sit' ? (p.reads ? 'read' : 'sit') : p.wet ? 'umb' : 'idle'; }
   // back to ordinary life after trouble
   settle(p, player) { const far = !p.vis || Math.hypot(p.x - player.x, p.z - player.z) > 42; if (p.role !== 'walk') { const h = p.home; if (far || Math.hypot(h.x - p.x, h.z - p.z) < .5) { Object.assign(p, { x: h.x, y: h.y, z: h.z, h: h.h, st: null }); if (p.reads) this.arm(p, 'paper'); p.play(this.resting(p), .3); } else { p.st = 'home'; p.stT = 0; } return; } if (far) { p.u = this.clock(p); p.o = undefined; this.step1(p); } else { p.role = 'follow'; this.leave(p); } p.play(p.wet ? 'umb_walk' : 'walk', .3); }
@@ -48,8 +48,9 @@ export class Crowd {
     for (const p of this.list) {
       if (p.gone) { if (time > p.gone) { p.gone = 0; if (p.renew) { p.renew = 0; const L = (p.name[0] === 'f' ? WOMEN : MEN).filter(n => !this.list.some(q => q.who === n)); if (L.length && p.role !== 'keeper') { p.who = pick(L); p.id = p.who + '@' + this.town.town.name; } } p.vis = false; this.settle(p, player); if (p.role === 'walk' && this.seen?.(p.x, p.z) && Math.hypot(p.x - player.x, p.z - player.z) < 70) { p.gone = time + 2; p.root.visible = p.vis = false; continue; } } else { p.root.visible = p.vis = false; continue; } }
       if (p.rank >= active && !p.fixed && p.role !== 'follow' && !p.st) { p.root.visible = p.vis = false; continue; } n++; const dx = p.x - cam.position.x, dz = p.z - cam.position.z, d = Math.hypot(dx, dz), front = dx * F.x + dz * F.z > (ph ? 0 : -8); if (p.vis) this.brolly(p); const gait = p.wet ? 'umb_walk' : 'walk';
-      if (p.st) this.law(p, dt); else if (p.wait > 0) { p.wait -= dt; if (p.look) p.h += angDiff(p.h, Math.atan2(p.look[0] - p.x, p.look[1] - p.z)) * Math.min(1, dt * 6); if (p.wait <= 0) { p.look = null; if (p.role === 'walk') p.play(gait, .3, p.sp / 1.25); else p.play(this.resting(p), .3); } }
+      if (p.st) this.law(p, dt); else if (p.wait > 0) { p.wait -= dt; if (p.look) p.h += clamp(angDiff(p.h, Math.atan2(p.look[0] - p.x, p.look[1] - p.z)) * Math.min(1, dt * 6), -3.4 * dt, 3.4 * dt); if (p.wait <= 0) { p.look = null; if (p.role === 'walk') p.play(gait, .3, p.sp / 1.25); else p.play(this.resting(p), .3); } }
       else if (p.role === 'follow') { const tx = player.x, tz = player.z, a = Math.hypot(tx - p.x, tz - p.z); p.root.visible = true; if (player.car || a > 45) { p.ridden = !!player.car; if (player.car) { p.x = tx; p.z = tz; } else { p.x = tx - Math.sin(player.h) * 2; p.z = tz - Math.cos(player.h) * 2; } } else { if (p.ridden) { p.root.rotation.set(0, p.h, 0); p.root.scale.setScalar(1); } p.ridden = false; const want = a > 1.7 ? Math.min(6.2, (a - 1.3) * 1.6 + (player.v || 0) * .6) : 0; p.vv = damp(p.vv || 0, want, 6, dt); if (p.vv > .15) { const h0 = Math.atan2(tx - p.x, tz - p.z), h = this.nav?.aim(p, tx, tz, h0) ?? h0; p.h += angDiff(p.h, h) * Math.min(1, dt * 7); const o = { x: p.x + Math.sin(p.h) * p.vv * dt, z: p.z + Math.cos(p.h) * p.vv * dt }; this.solid?.(o); p.x = o.x; p.z = o.z; } p.y = this.town.surface(p.x, p.z); p.play(p.vv > 2.4 ? 'run' : p.vv > .3 ? 'walk' : 'idle', .2, p.vv > 2.4 ? p.vv / 3.7 : p.vv > .3 ? p.vv / 1.3 : 1); } p.until -= dt; if (p.until <= 0) { this.leave(p); this.say(p, line('leave')); } }
+      else if (p.go && p.role === 'walk') this.errand(p, dt);
       else if (p.role === 'walk') {
         // walk, and if something held them up, stride a little faster until they are back where the clock says
         // an errand that has just been worked out is taken up while nobody is looking
@@ -62,6 +63,15 @@ export class Crowd {
     }
     this.active = n; this.meet(dt, player);
   }
+  skew() { return Date.now() / 1000 - secs(); }
+  // somebody with a plan of their own: off their usual way, to a place, and back to it
+  errand(p, dt) {
+    const G = p.go; G.t += dt; if (G.who) { if (G.who.st || !G.who.vis || G.who.go) { G.x = p.x; G.z = p.z; G.f = null; } else { G.x = G.who.x; G.z = G.who.z; if (Math.hypot(G.x - p.x, G.z - p.z) < 8 && G.who.role === 'walk' && !(G.who.wait > .4)) this.face(G.who, p.x, p.z, 1.6, G.hi ? 'idle' : 'wave'), G.hi = 1; } } const dx = G.x - p.x, dz = G.z - p.z, d = Math.hypot(dx, dz), top = G.fast ? 3.6 : clamp(p.sp, .7, 1.5); const done = d < G.stop || G.t > 45;
+    p.vv = damp(p.vv || p.sp, done ? 0 : Math.min(top, .5 + (d - G.stop) * 1.6), 5, dt); if (!done) { const h0 = Math.atan2(dx, dz), h = this.nav?.aim(p, G.x, G.z, h0) ?? h0; p.h += clamp(angDiff(p.h, h) * Math.min(1, dt * 6), -3.2 * dt, 3.2 * dt); const o = { x: p.x + Math.sin(p.h) * p.vv * dt, z: p.z + Math.cos(p.h) * p.vv * dt }; this.solid?.(o); p.x = o.x; p.z = o.z; p.y = this.town.surface(p.x, p.z); p.play(p.vv > 2.4 ? 'run' : 'walk', .25, p.vv > 2.4 ? p.vv / 3.7 : Math.max(.3, p.vv) / 1.25); return; }
+    p.vv = 0; if (G.back) { p.go = null; p.role = 'follow'; this.leave(p); return; } const f = G.f; p.go = { back: 1, stop: .45, t: 0, ...this.home(p) }; p.wait = 1.2; p.look = [p.x + Math.sin(p.h), p.z + Math.cos(p.h)]; p.play('idle', .3); f?.();
+  }
+  // the nearest point of their usual way
+  home(p) { if (p.rt) { let b = 1e9, q = null; for (let s = 0; s < p.L; s += 1.5) { const [x, z] = along(p.rt, s), d = Math.hypot(x - p.x, z - p.z); if (d < b) { b = d; q = { x, z }; } } return q || { x: p.x, z: p.z }; } const w = p.w, hx = (w.b[0] - w.a[0]) / p.L, hz = (w.b[1] - w.a[1]) / p.L, s = clamp((p.x - w.a[0]) * hx + (p.z - w.a[1]) * hz, 1, p.L - 1); return { x: w.a[0] + hx * s, z: w.a[1] + hz * s }; }
   // what a pair talks about at a given moment: the same for everyone, because it is worked out from the clock
   topic(key) { const h = hash(key), news = this.news && Date.now() - this.news.t < 420000 && h % 3 === 0 ? NEWS[this.news.k] : null; if (news) return news; const D = SAY[dialect(this.town.town.district)], m = new Date().getMonth(), d = new Date().getDate(); if (this.cloud > .6 && h % 4 === 1) return RAINCHAT; if (m === 11 && d > 14 && h % 5 === 2) return XMAS; const c = CHATS[h % CHATS.length]; return h % 4 === 3 ? [D[h % D.length], ...SAY.fine.slice(h % 2, h % 2 + 1), ...c.slice(0, 2)] : c; }
   meet(dt, player) {
@@ -74,7 +84,7 @@ export class Crowd {
   // a player steps into the conversation
   hold(p, x, z, t) { const k = this.talks.find(k => k.a === p || k.b === p); if (k) { if (k.stay) k.busy = t; else { this.end(k); } } if (p.role !== 'sit') { p.wait = Math.max(p.wait || 0, t); p.look = [x, z]; p.held_ = 1; } }
   free(p) { p.held_ = 0; const k = this.talks.find(k => k.a === p || k.b === p); if (k) k.busy = 0; if (p.role === 'sit') return; if (p.h0 != null) { p.wait = .6; p.look = [p.x + Math.sin(p.h0), p.z + Math.cos(p.h0)]; } else p.wait = .01; }
-  follow(p) { const k = this.talks.find(k => k.a === p || k.b === p); if (k && !k.stay) this.end(k); if (p.role === 'walk') { p.wet = false; this.arm(p, null); p.role = 'follow'; p.until = 150; p.wait = 0; p.look = null; } }
+  follow(p) { p.go = null; const k = this.talks.find(k => k.a === p || k.b === p); if (k && !k.stay) this.end(k); if (p.role === 'walk') { p.wet = false; this.arm(p, null); p.role = 'follow'; p.until = 150; p.wait = 0; p.look = null; } }
   leave(p) { if (p.role !== 'follow') return; p.role = 'walk'; p.ridden = false; p.vv = 0; if (p.rt) { let b = 1e9, u = 0; for (let s = 0; s < p.L; s += 1.5) { const [x, z] = along(p.rt, s), d = Math.hypot(x - p.x, z - p.z); if (d < b) { b = d; u = s; } } p.o = 0; p.u = p.dir > 0 ? u : 2 * p.L - u; return; } const w = p.w, hx = (w.b[0] - w.a[0]) / p.L, hz = (w.b[1] - w.a[1]) / p.L, s = clamp((p.x - w.a[0]) * hx + (p.z - w.a[1]) * hz, 1, p.L - 1); p.o = clamp((p.x - w.a[0] - hx * s) * -hz + (p.z - w.a[1] - hz * s) * hx, -9, 9); p.u = p.dir > 0 ? s : 2 * p.L - s; }
   friend() { return this.list.find(p => p.role === 'follow'); }
   // a horn: people nearby look up and step off the road

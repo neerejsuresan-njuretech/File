@@ -51,3 +51,19 @@ Third-party licences are in `public/lib/`. Street photos are credited inside the
 
 
 Human movement: recordings from the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), created with funding from NSF EIA-0196217; BVH conversion by Bruce Hahne (cgspeed.com). Cut into loops by tools/motion/cap.js.
+
+Scanned and photo-textured furniture, public domain from Poly Haven, packed by fitout-assets:
+- sofa.two-seat: Kirill Sannikov, https://polyhaven.com/a/sofa_02 (CC0)
+- chair.arm-classic: Kirill Sannikov, https://polyhaven.com/a/ArmChair_01 (CC0)
+- chair.dining: James Ray Cock, https://polyhaven.com/a/dining_chair_02 (CC0)
+- table.coffee-rect: Amin, https://polyhaven.com/a/modern_coffee_table_01 (CC0)
+- plant.floor-02: Rico Cilliers, https://polyhaven.com/a/potted_plant_02 (CC0)
+- plant.floor-tall: Rico Cilliers, https://polyhaven.com/a/potted_plant_01 (CC0)
+- plant.table: James Ray Cock, https://polyhaven.com/a/potted_plant_04 (CC0)
+- decor.books: John Malcolm, https://polyhaven.com/a/book_encyclopedia_set_01 (CC0)
+- decor.vase-brass: Rico Cilliers, https://polyhaven.com/a/brass_vase_01 (CC0)
+- decor.vase-ceramic: James Ray Cock, https://polyhaven.com/a/ceramic_vase_01 (CC0)
+- art.frame-portrait: James Ray Cock, https://polyhaven.com/a/hanging_picture_frame_01 (CC0)
+- art.frame-small: James Ray Cock, https://polyhaven.com/a/hanging_picture_frame_03 (CC0)
+- bench.painted: Kirill Sannikov, https://polyhaven.com/a/painted_wooden_bench (CC0)
+- table.side-tall: James Ray Cock, https://polyhaven.com/a/side_table_tall_01 (CC0)

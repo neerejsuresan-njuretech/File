@@ -1,0 +1,39 @@
+// The street side of an ordinary town building: glazed shops with goods and lights behind real glass, set back between piers,
+// a boarded fascia, awnings, and above it windows cut deep into the wall under ledges and a cornice.
+import { SHOPS } from './signs.js';
+const DK = [[.035, .038, .042], [.30, .31, .32], [.10, .055, .03], [.02, .045, .04]], RISE = [[.10, .11, .12], [.26, .09, .06], [.07, .16, .17], [.34, .30, .24], [.16, .17, .19]], CLOTH = [[.42, .05, .04], [.03, .14, .34], [.04, .22, .12], [.62, .38, .05], [.55, .53, .47], [.20, .06, .16]];
+export function shopfront(B, X, { W, fl, h, c, wm, k, R, lv, near, win }) {
+  const N = Math.max(1, Math.round(W / 4)), g = W / N, S = X.signs.list, r = i => { const v = Math.sin((k + 1) * 12.9898 + i * 78.233) * 43758.5453; return v - Math.floor(v); }, P = (L, i) => L[Math.floor(r(i) * L.length)], lt = c.map(v => Math.min(1, v * 1.12 + .03)), dk = c.map(v => v * .62), rec = -.42, GH = 3.62, fr = P(DK, 1), CON = [.42, .41, .38], rise = P(RISE, 2), fine = near && lv > 0;
+  // what shows between the shops: piers with a stone foot and a cap
+  for (let i = 0; i <= N; i++) { const x = -W / 2 + i * g, a = i ? x - .2 : x, b = i < N ? x + .2 : x; const x0 = i ? a : x, x1 = i < N ? (i ? b : x + .28) : x, l = i === N ? x - .28 : x0; B.box(wm, l, x1, 0, GH, rec, .10, lt, { skip: 'dt' }); if (near) { B.box('concrete', l - .03, x1 + .03, 0, .52, rec, .15, CON, { skip: 'd' }); B.box('plaster', l - .04, x1 + .04, 2.62, 2.76, rec, .17, dk); } }
+  B.quad('concrete', [[-W / 2, .14, .75], [W / 2, .14, .75], [W / 2, .14, rec], [-W / 2, .14, rec]], [0, 1, 0], [[0, 0], [W, 0], [W, 1.2], [0, 1.2]], CON); B.quad('concrete', [[-W / 2, -.1, .75], [W / 2, -.1, .75], [W / 2, .14, .75], [-W / 2, .14, .75]], [0, 0, 1], [[0, 0], [W, 0], [W, .24], [0, .24]], CON);
+  B.box(wm, -W / 2, W / 2, 2.76, GH, rec, 0, c, { skip: 'blr' });
+  for (let i = 0; i < N; i++) {
+    const x0 = -W / 2 + i * g + .2, x1 = x0 + g - .4, w = x1 - x0, j = (k * 7 + i * 11) % S.length, cell = SHOPS[j % SHOPS.length][2], sh = r(20 + i), z = rec, seed = r(40 + i), cc = [cell / 16 + .001, w / 8, seed];
+    const pane = (a, b, y0, y1, zz) => B.quad('vitrine', [[a, y0, zz], [b, y0, zz], [b, y1, zz], [a, y1, zz]], [0, 0, 1], [[a - x0, y0], [b - x0, y0], [b - x0, y1], [a - x0, y1]], cc);
+    if (sh < .16) B.quad('shutter', [[x0, .14, z + .06], [x1, .14, z + .06], [x1, 2.76, z + .06], [x0, 2.76, z + .06]], [0, 0, 1], [[0, 0], [w, 0], [w, 2.6], [0, 2.6]], P([[.24, .28, .31], [.10, .20, .32], [.14, .26, .20], [.36, .36, .35]], 30 + i));
+    else {
+      const dr = w > 2 ? (r(50 + i) < .5 ? 0 : 1) : -1, dw = 1.02, a = dr === 0 ? x0 + dw : x0, b = dr === 1 ? x1 - dw : x1;
+      B.box('tile', a, b, .14, .56, z, z + .13, rise, { skip: 'bd' }); pane(a, b, .56, 2.70, z + .05); const bar = (p, q, y0, y1, d = .10) => B.box('metal', p, q, y0, y1, z + .04, z + d, fr, { skip: 'b' }), m = Math.max(1, Math.round((b - a) / 1.25)); bar(a, b, .56, .62, .14); bar(a, b, 2.64, 2.76, .12); if (fine) bar(a, b, 2.16, 2.20); for (let e = 0; e <= m; e++) { const x = a + (b - a) * e / m; bar(Math.max(a, x - .028), Math.min(b, x + .028), .62, 2.64); }
+      if (dr >= 0) { const p = dr ? x1 - dw : x0, q = p + dw, zz = z - .16; pane(p, q, .14, 2.70, zz); B.box('metal', p, p + .07, .14, 2.70, zz, z + .1, fr, { skip: 'bd' }); B.box('metal', q - .07, q, .14, 2.70, zz, z + .1, fr, { skip: 'bd' }); B.box('metal', p, q, 2.2, 2.28, zz, zz + .07, fr, { skip: 'blr' }); B.box('metal', p, q, .14, .30, zz, zz + .06, fr, { skip: 'blr' }); B.box('metal', p, q, 2.62, 2.76, zz, z + .1, fr, { skip: 'bt' }); if (fine) B.cyl('metal', dr ? p + .15 : q - .15, .95, zz + .09, .015, .015, .55, 6, [.6, .6, .58], false); }
+    }
+    // the board: a deep fascia in the shop's own colour, its name on it, small lamps leaning over
+    const u = S[j], hh = Math.min(.74, w / 4), sw = hh * 4, m = (x0 + x1) / 2, fc = P(DK.concat([[.05, .10, .22], [.20, .03, .03], [.03, .13, .09]]), 60 + i); B.box('metal', x0 - .06, x1 + .06, 2.78, 3.58, 0, .20, fc, { skip: 'b' }); if (near) B.box('metal', x0 - .10, x1 + .10, 3.55, 3.63, 0, .30, fc.map(v => v * 1.5 + .02), { skip: 'b' }); const y = 3.18 - hh / 2; B.quad('sign', [[m - sw / 2, y, .212], [m + sw / 2, y, .212], [m + sw / 2, y + hh, .212], [m - sw / 2, y + hh, .212]], [0, 0, 1], [[u[0], u[1]], [u[2], u[1]], [u[2], u[3]], [u[0], u[3]]]);
+    if (fine && r(70 + i) < .55) for (const e of [-.3, .3]) { const x = m + w * e; B.tube('metal', [[x, 3.58, .2], [x, 3.82, .42], [x, 3.78, .62]], .014, 4, [.05, .05, .055]); B.cyl('metal', x, 3.70, .64, .085, .03, .09, 8, [.05, .05, .055], false); }
+    const aw = r(80 + i); if (near && aw < .36) { const cl = P(CLOTH, 90 + i), c2 = aw < .18 ? cl : [.78, .75, .67], n = Math.max(4, Math.round(w / .42)), D = 1.25; for (let e = 0; e < n; e++) { const a = x0 + w * e / n, b = x0 + w * (e + 1) / n, q = e % 2 ? c2 : cl; B.face('cloth', [[a, 2.22, D], [b, 2.22, D], [b, 2.80, .20], [a, 2.80, .20]], q, [[a, 0], [b, 0], [b, 1.3], [a, 1.3]]); B.face('cloth', [[a, 2.02 + (e % 2) * .03, D + .01], [b, 2.02 + (e % 2) * .03, D + .01], [b, 2.22, D], [a, 2.22, D]], q, [[a, 0], [b, 0], [b, .2], [a, .2]]); } if (fine) for (const x of [x0 + .05, x1 - .05]) B.tube('metal', [[x, 2.24, D - .04], [x, 2.35, .04]], .014, 4, [.4, .4, .4]); }
+    if (fine && r(95 + i) < .3) { const v = S[(j + 5) % S.length], x = x1 + .16, z0 = .22, z1 = 1.34, y0 = 3.9, y1 = 4.18; B.box('metal', x - .05, x + .05, y0 - .03, y1 + .03, z0, z1, fc); for (const s of [-1, 1]) { const p = x + s * .056, Q = [[p, y0, s > 0 ? z1 : z0], [p, y0, s > 0 ? z0 : z1], [p, y1, s > 0 ? z0 : z1], [p, y1, s > 0 ? z1 : z0]]; B.quad('sign', Q, [s, 0, 0], [[v[0], v[1]], [v[2], v[1]], [v[2], v[3]], [v[0], v[3]]]); } B.box('metal', x - .015, x + .015, y1, y1 + .12, 0, z1 - .1, [.05, .05, .055]); }
+  }
+  // a stepped ledge where the shops end
+  B.box('concrete', -W / 2 - .05, W / 2 + .05, GH + .02, GH + .12, -.02, .34, lt, { skip: 'b' }); if (near) B.box('concrete', -W / 2 - .05, W / 2 + .05, GH + .12, GH + .20, -.02, .22, lt, { skip: 'b' });
+  // upstairs
+  const kind = Math.floor(r(3) * 4), n = Math.max(1, Math.round(W / [3.2, 2.7, 4, 3.4][kind])), q = W / n, wd = [1.35, 1.05, 2.3, 1.5][kind], hg = [1.45, 1.75, 1.45, 1.6][kind], tr = r(4) < .5 ? lt : dk, wf = P([[.86, .85, .8], [.24, .13, .07], [.05, .055, .06], [.32, .2, .12]], 5);
+  for (let f = 1; f < fl; f++) {
+    const y0 = f === 1 ? GH : f * 3.1, y1 = f === fl - 1 ? h : (f + 1) * 3.1, sill = f * 3.1 + (kind === 1 ? .72 : .88) - y0;
+    for (let i = 0; i < n; i++) { const a = -W / 2 + i * q, b = a + q, m = (a + b) / 2, s = y0 + sill, w = Math.min(wd, q - .5); win(wm, a, b, y0, y1, c, tr, { w: wd, h: hg, sill, frame: wf, grille: kind === 2 ? 0 : fine && r(200 + i) < .8 ? 1 : 0, shade: near && kind !== 1 ? 1 : 0, ac: near && f > 1 ? 1 : 0 });
+      if (near) { B.box('concrete', m - w / 2 - .14, m + w / 2 + .14, s - .12, s, 0, .16, tr, { skip: 'b' }); if (kind !== 2) { for (const e of [-1, 1]) B.box('plaster', m + e * (w / 2 + .07) - .07, m + e * (w / 2 + .07) + .07, s, s + hg, 0, .055, tr, { skip: 'bdt' }); B.box('plaster', m - w / 2 - .14, m + w / 2 + .14, s + hg, s + hg + .16, 0, kind === 1 ? .14 : .07, tr, { skip: 'b' }); } } }
+    if (near && f < fl - 1) B.box('concrete', -W / 2 - .04, W / 2 + .04, y1 - .10, y1 + .06, 0, .15, tr, { skip: 'b' });
+  }
+  if (fl === 1) B.quad(wm, [[-W / 2, GH, 0], [W / 2, GH, 0], [W / 2, Math.max(h, GH), 0], [-W / 2, Math.max(h, GH), 0]], [0, 0, 1], [[0, 0], [W, 0], [W, .1], [0, .1]], c);
+  // the cornice, with its row of small blocks
+  if (near) { B.box('concrete', -W / 2 - .06, W / 2 + .06, h + .56, h + .74, 0, .26, tr, { skip: 'b' }); B.box('concrete', -W / 2 - .05, W / 2 + .05, h - .06, h + .08, 0, .18, tr, { skip: 'b' }); if (lv > 1 && r(6) < .5) for (let x = -W / 2 + .2; x < W / 2 - .1; x += .5) B.box('plaster', x, x + .16, h + .42, h + .56, 0, .18, tr, { skip: 'bt' }); }
+}

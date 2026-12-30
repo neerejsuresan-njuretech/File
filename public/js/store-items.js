@@ -32,7 +32,10 @@ export const ITEMS = {
   royal: { kind: 'ride', name: 'Royal Gold', rs: 49, lv: 9, about: 'Gold paint and a warm light underneath', c: '#e0a526' },
   night: { kind: 'ride', name: 'Night Neon', rs: 49, lv: 13, about: 'Black paint and a blue light underneath', c: '#23c8ff' },
   shift: { kind: 'ride', name: 'Colour Shift', rs: 59, lv: 24, about: 'Paint that slowly changes colour', c: '#c04cff' },
-  all: { kind: 'set', name: 'Everything', rs: 999, about: 'All vehicles, powers and skins. Game cash is not part of it' }
+  pface: { kind: 'style', name: 'Face and hair pack', rs: 49, about: 'Every face, hair style, hair and eye colour, beard and lip colour' },
+  pcloth: { kind: 'style', name: 'Fashion pack', rs: 79, about: 'Every outfit, cloth colour and print' },
+  pwear: { kind: 'style', name: 'Accessories pack', rs: 79, about: 'Every hat, glasses, jewellery, watch and bag' },
+  all: { kind: 'set', name: 'Everything', rs: 999, about: 'All vehicles, powers, skins and style packs. Game cash is not part of it' }
 };
 export const LIMIT = 2000; // the most real rupees one account can spend in 30 days
 export const OUTFITS = ['', 'gold', 'neon', 'ember', 'chrome'], RIDES = ['', 'royal', 'night', 'shift'];

@@ -53,6 +53,7 @@ export class Buses {
     if (o.to) { const r = o.to.s - v.s; if (r < 60 && !o.told) { o.told = 1; g.toast('Your stop is next', this.name(o.to), 2200); g.audio.tone(1300, .3, .07); } if (r < 1.6 || r < -4) return void this.off(this.name(o.to)); }
     if (o.town && o.t > 14) { const t = o.town; this.on = null; g.getDown(); g.sheet(); g.trip(t, LIV[b.liv][4] ? 'KSRTC ' + LIV[b.liv][1] : b.name); return; } if (v.s > b.p.L - 14) this.off('Last stop');
   }
+  nearest() { const P = this.g.P; let s = null, d = 1e9; for (const o of this.stops) { const k = hyp(o.x - P.x, o.z - P.z); if (k < d) { d = k; s = o; } } return s && { p: [s.at?.[0] ?? s.x, 0, s.at?.[1] ?? s.z], name: this.name(s) }; }
   // the timetable in the phone
   app() {
     const g = this.g, P = g.P; if (!this.list.length) return '<h2>Buses</h2><p>No buses run here.</p>'; let s = null, d = 1e9; for (const o of this.stops) { const k = hyp(o.x - P.x, o.z - P.z); if (k < d) { d = k; s = o; } } const L = []; for (const b of this.list) for (const o of b.p.stops) { const k = hyp(o.x - P.x, o.z - P.z); if (k < 320) L.push({ b, o, k, w: this.wait(b, o.s) }); } L.sort((a, b) => a.w + a.k * .6 - b.w - b.k * .6); const seen = new Set(), M = L.filter(e => !seen.has(e.b) && seen.add(e.b)).slice(0, 8); this.shown = M;

@@ -49,4 +49,4 @@ export class Campus {
 }
 const LINES = ['അസൈൻമെന്റ് എഴുതിയോ?|Have you finished the assignment?', 'ലൈബ്രറിയിൽ കാണാം.|See you in the library.', 'ഇന്ന് കാന്റീനിൽ നല്ല ചായ.|Good tea in the canteen today.', 'പരീക്ഷ അടുത്താഴ്ചയല്ലേ?|The exam is next week, isn’t it?', 'ആർട്സ് ഡേ കലക്കും!|Arts day will be great!'];
 // pay after certificates, for the job office
-export const raise = S => 1 + Math.min(3, (S.certs || []).length) * .1;
+export const raise = S => (1 + Math.min(3, (S.certs || []).length) * .1) * (1 + Math.min(30, (S.pro?.lv || 1) - 1) * .01);

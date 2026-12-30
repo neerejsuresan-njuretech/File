@@ -19,10 +19,12 @@ const spinBy = (o, axis, ang) => spin(o, q0.setFromAxisAngle(axis, ang));
 // two bones and a goal: the knee or elbow goes towards the pole
 const pA = new V3(), pB = new V3(), pC = new V3(), dir = new V3(), side = new V3(), mid = new V3(), L1 = new V3();
 function reach(o1, o2, o3, goal, pole, w = 1) { up(o1); up(o2); up(o3); at(o1, pA); at(o2, pB); at(o3, pC); const l1 = pA.distanceTo(pB), l2 = pB.distanceTo(pC); dir.copy(goal).sub(pA); let d = dir.length(); dir.divideScalar(d || 1); d = clamp(d, Math.abs(l1 - l2) + .01, l1 + l2 - .004); const x = (l1 * l1 - l2 * l2 + d * d) / (2 * d), y = Math.sqrt(Math.max(0, l1 * l1 - x * x)); side.copy(pole).addScaledVector(dir, -pole.dot(dir)).normalize(); mid.copy(dir).multiplyScalar(x).addScaledVector(side, y); aim(o1, o2, L1.copy(mid), w); at(o2, pB); aim(o2, o3, L1.copy(goal).sub(pB), w); }
+// one arm of anybody to a point, with the elbow kept down and out
+export function armTo(r, S, goal, h, k = 1) { const sx = Math.sin(h), cx = Math.cos(h), o = S === 'Left' ? 1 : -1; for (const n of ['Spine', 'Spine1', 'Spine2']) up(r[n]); up(r[S + 'Shoulder']); reach(r[S + 'Arm'], r[S + 'ForeArm'], r[S + 'Hand'], goal, new V3(-sx * .35 + cx * o * .7, -1, -cx * .35 - sx * o * .7), k); }
 // face the hips: which way is up the spine and which way is the body's left
 const bx = new V3(), by = new V3(), bz = new V3(); const basis = (m, u, l) => { by.copy(u).normalize(); bx.copy(l).addScaledVector(by, -l.dot(by)).normalize(); bz.crossVectors(bx, by); return m.makeBasis(bx, by, bz); };
 function pelvis(r, u, l, w = 1) { up(r.Hips); up(r.LeftUpLeg); up(r.RightUpLeg); for (const n of ['Spine', 'Spine1', 'Spine2', 'Neck']) up(r[n]); at(r.LeftUpLeg, a); at(r.RightUpLeg, b); const l0 = new V3().subVectors(a, b), u0 = new V3().subVectors(at(r.Spine2, a), at(r.Hips, b)); basis(m0, u0, l0); basis(m1, u, l); m1.multiply(m0.transpose()); q0.setFromRotationMatrix(m1); if (w < 1) q0.slerp(q2.identity(), 1 - w); spin(r.Hips, q0); }
-const chain = r => { for (const o of r.all) up(o); };
+export const chain = r => { for (const o of r.all) up(o); };
 // ---------- movements worked out here and stored as ordinary clips, so they blend, travel between players and cost nothing to play
 const WL = 1.35; // how far up the body, from the soles, the water line sits while swimming
 export { WL as WATERLINE };
@@ -152,7 +154,7 @@ export class Bodies {
   clear() { this.on.clear(); this.out.clear(); }
   rig(p) { return p.rig_ === undefined ? p.rig_ = rigOf(p.root) : p.rig_; }
   lifted(p) { return !!(p.lift || p.bed || p === this.g.hero() && this.g.care().me?.lift || p.pup?.lift); }
-  step(dt) { this.move(dt); for (const p of this.g.cast.all) if (p.set_) { p.set_ = 0; mark(p); } }
+  step(dt) { this.move(dt); this.g.after?.(dt); for (const p of this.g.cast.all) if (p.set_) { p.set_ = 0; mark(p); } }
   move(dt) {
     const g = this.g, cam = g.cam.position, hero = g.hero(), max = LV[g.level], L = [hero, ...g.crowd().list, ...g.crime().cops, ...g.shared().cops, ...g.net().list().map(r => r.body)]; for (const p of this.on.keys()) if (!L.includes(p) || !p.root.parent) this.on.delete(p);
     for (const p of L) { if (!p?.root?.visible) { if (p) this.on.delete(p); continue; } const o = p.root.position, d = hyp(o.x - cam.x, o.z - cam.z); let rag = this.on.get(p); const low = p.clip === 'fall' && !this.lifted(p) && !(p === hero && (g.P.car || g.P.ride));

@@ -1,0 +1,2 @@
+/** what the live game uses (WebGLRenderer) */
+export { bakeSkin, handFrame } from './SkinBake'; export { skinChunks, skinUniforms, melaninResponse } from './SkinMaterial'; export { eyeChunks, eyeUniforms, Pupil } from './EyeMaterial'; export { ClothSolver, ClothMesh, fabricParameters } from './ClothSolver'; export { CharacterLOD, BUDGETS, FEATURES } from './CharacterLOD'; export { bakeCorrectives, CorrectiveDriver, BodyCapsules, Grip } from './CharacterRig';

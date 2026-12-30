@@ -2,6 +2,7 @@
 //   /api/live     one WebSocket per player: who is where, chat, gifts, shared incidents, shop fronts
 //   /api/news     real Kerala headlines, titles and links only
 //   /api/login, code, me, save, logout, forget   signing in with an email address, and the saved game
+//   /api/shop, buy, razorpay   what is sold for real money, a new purchase, and Razorpay's word that it was paid (shop.js)
 //   /api/reply    what a townsperson answers when a player types to them
 import { DurableObject } from 'cloudflare:workers';
 import { account } from './accounts.js';
@@ -34,7 +35,7 @@ export default {
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     if (url.pathname === '/api/health') return json({ ok: true });
     if (url.pathname === '/api/news' && req.method === 'GET') return headlines(req, ctx);
-    if (!sameSite(req)) return json({ error: 'forbidden' }, 403);
+    if (url.pathname !== '/api/razorpay' && !sameSite(req)) return json({ error: 'forbidden' }, 403);
     { const r = await account(req, env, url.pathname); if (r) return r; }
     const world = env.WORLD.get(env.WORLD.idFromName(ROOM));
     if (url.pathname === '/api/live') {

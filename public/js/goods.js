@@ -41,7 +41,7 @@ export const GOODS = {
   vessels: [['Steel tiffin box', 'ചോറ്റുപാത്രം', 280, { bag: 1, gift: 16 }], ['Brass lamp', 'നിലവിളക്ക്', 1100, { bag: 1, gift: 36 }]],
   seeds: [['Vegetable seeds', 'വിത്തുകൾ', 40, { bag: 1, gift: 10 }], ['Potted plant', 'ചെടിച്ചട്ടി', 160, { bag: 1, gift: 18 }]],
   pets: [['Play with the puppies', 'നായ്ക്കുട്ടികൾ', 20, { e: 24 }], ['Aquarium fish', 'അലങ്കാരമത്സ്യം', 220, { bag: 1, gift: 18 }]],
-  lottery: [['Kerala lottery ticket', 'ലോട്ടറി ടിക്കറ്റ്', 50, { do: 'lottery' }]],
+  lottery: [['Free lucky ticket, one a day', 'സൗജന്യ ലക്കി ടിക്കറ്റ്', 0, { do: 'lottery' }]],
   cyber: [['Read the news online', 'വാർത്ത', 20, { do: 'news' }], ['Check your record', 'പോലീസ് രേഖ', 20, { do: 'law' }]],
   gym: [['Work out', 'വ്യായാമം', 60, { do: 'gym' }], ['Protein shake', 'പ്രോട്ടീൻ ഷേക്ക്', 120, { h: 26, e: 20 }]],
   bank: [['Bank counter', 'ബാങ്ക് കൗണ്ടർ', 0, { do: 'bank' }]], seva: [['Pay a police fine', 'പിഴ അടയ്ക്കാം', 0, { do: 'fine' }], ['Property papers', 'ആധാരം', 0, { do: 'estate' }]],

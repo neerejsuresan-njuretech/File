@@ -26,6 +26,16 @@ Never put the token in a file, a chat or an issue. To deploy without a change, o
 
 The first deploy creates the player database, turns on the AI replies and attaches **play.njuregroup.in**.
 
+## The shop
+
+`public/js/store-items.js` holds every item and price; the game, the server and the page `/shop/` all read it. Buyers pay on a Razorpay **payment page** at `https://pages.razorpay.com/truecity`. Razorpay then calls the server (`src/shop.js`), which unlocks the item for that account. No Razorpay API keys are used. Until the secret below is set, the shop shows no prices to pay.
+
+1. In Razorpay, create a payment page with the address **truecity**. Give it one price field named **Amount**, of the kind where the customer decides the amount (minimum ₹1), and one required text field named **True City code**. The game fills both in through the link, so do not rename them.
+2. In Razorpay, Account & Settings, Webhooks: add `https://play.njuregroup.in/api/razorpay` with the events `payment.captured` and `refund.processed`, and a secret of your choice.
+3. In Cloudflare, Workers, **true-city**, Settings, Variables and Secrets: add the same value as a **Secret** named `RAZORPAY_WEBHOOK_SECRET`. Never put it in this repository or in a chat. If the page has another address, add it as a secret named `RAZORPAY_PAGE`.
+
+An item unlocks when the payments for its code cover its price. A refund in Razorpay takes it back by itself.
+
 ## Limits on Cloudflare's free plan
 
 - 100,000 server requests a day. Players' live messages count at 20 to 1, which allows roughly 65 hours of busy shared play a day, added up over everybody. Playing alone uses almost none.

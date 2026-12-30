@@ -18,7 +18,7 @@ const W1 = [1, 1, 1], DARK = col('#17181a'), CON = col('#c9c4b8'), WOOD = col('#
 const HALF = 420; let shelf;
 // a town is raised in small steps, so that the next stretch of road can be made ready while you drive towards it
 export function buildTown(...a) { const g = raise(...a); let r; do r = g.next(); while (!r.done); return r.value; }
-export async function buildSoftly(a, ms = 6) { const g = raise(...a); for (;;) { const t = performance.now(); let r; do r = g.next(); while (!r.done && performance.now() - t < ms); if (r.done) return r.value; await new Promise(f => setTimeout(f, 0)); } }
+export async function buildSoftly(a, ms = 6) { const g = raise(...a); for (;;) { const t = performance.now(), lim = typeof ms === 'function' ? ms() : ms; let r; do r = g.next(); while (!r.done && performance.now() - t < lim); if (r.done) return r.value; await new Promise(f => setTimeout(f, 0)); } }
 function* raise(town, M, models, q, an) {
   const seed = town.seed; let Rn = mulberry(seed); const R = () => Rn(), reseed = k => { Rn = mulberry(k); }, C = character(town, town.real ? town.real.A.high(0, 0) : 0), WALLS = C.walls, TRIM = C.trim, NAMES = shopNames(SHOPS, town, C.kind), pick = a => a[Math.floor(R() * a.length)], N = noise2(seed), B = new Builder(), group = new THREE.Group(); const real = town.real, bio = town.biome, city = bio === 'city', hills = bio === 'hills', sea = !real && town.sea, lake = !real && town.lake;
   const T = { group, boxes: B.boxes, shops: [], homes: [], units: [], blocks: [], lamps: [], parking: [], floors: [], minis: [], walks: [], seats: [], rooms: [], places: [], dyn: [], biome: bio, waterX: null, anims: [], town, half: HALF, look: C };

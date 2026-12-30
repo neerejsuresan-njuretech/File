@@ -8,7 +8,7 @@ const DOOR = { TRV: [76.9189, 8.4769], CCJ: [75.9516, 11.1391], COK: [76.3900, 1
 const hyp = Math.hypot, K = [.08, .08, .085], RU = [.8, .1, 0], ST = [.3, .85, 0], L = 37.6, R = 1.98;
 // livery colours of made-up airlines
 const TAIL = [['#f3f4f5', [.72, .08, .10]], ['#f3f4f5', [.05, .22, .52]], ['#f5f1e6', [.86, .42, .05]], ['#eef3f2', [.03, .48, .42]]];
-function jet(tail, wing) {
+export function jet(tail, wing) {
   const P = new Solid(), M = new Solid(), G = new Solid(), Y = 3.35, circ = (z, r, dy = 0, n = 20) => Array.from({ length: n }, (_, i) => { const a = -i / n * 6.2832; return [Math.cos(a) * r, Y + dy + Math.sin(a) * r * 1.03, z]; }); // body along +z
   const prof = [[-18.8, .16, 1.0], [-17.6, .5, .85], [-15, 1.05, .55], [-12, 1.58, .27], [-9.4, 1.9, .06], [-6, R, 0], [0, R, 0], [6, R, 0], [12, R, 0], [14.6, 1.9, -.04], [16.4, 1.62, -.16], [17.8, 1.12, -.32], [18.55, .58, -.44], [18.8, .1, -.5]]; P.loft(prof.map(([z, r, d]) => circ(z, r, d)));
   // wings, tailplane and fin as thick tapered plates

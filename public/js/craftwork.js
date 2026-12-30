@@ -60,6 +60,6 @@ const TM = new Map(), tintM = c => { if (!TM.has(c)) TM.set(c, new THREE.MeshSta
 let DM; const disc = r => { DM ||= new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: 2, uniforms: { k: { value: 1 } }, vertexShader: 'varying vec2 p;void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 p;uniform float k;void main(){float r=length(p);if(r>1.)discard;float a=.13+.10*smoothstep(.86,.90,r)*smoothstep(1.,.97,r)+.05*sin(atan(p.y,p.x)*4.);gl_FragColor=vec4(vec3(.06)+vec3(.5,.42,.08)*smoothstep(.90,.92,r)*.5,a*smoothstep(.05,.2,r));}' }); const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48), DM); m.renderOrder = 6; m.visible = false; return m; };
 const meta = (w, h, l, d) => ({ cx: 0, cz: 0, size: [w, h, l], driver: d, wheels: [], r: .5, refx: 1 });
 export const CRAFT = {
-  heli: { meta: meta(2.3, 3.6, 7.4, [-.42, .52, .55]), make: heli }, prop: { meta: meta(1.7, 2.6, 7.2, [-.26, .62, .3]), make: prop }, tank: { meta: meta(3.4, 2.3, 6.8, [0, 0, 0]), make: tank },
+  heli: { meta: meta(2.3, 3.6, 7.4, [-.42, .52, .55]), make: heli }, prop: { meta: meta(1.7, 2.6, 7.2, [-.26, .62, .3]), make: prop }, mbt: { meta: meta(3.4, 2.3, 6.8, [0, 0, 0]), make: tank },
   liner: { meta: meta(4.2, 11, 37, [0, 0, 0]), make: () => { const o = jet([.86, .42, .05]); return { paint: o.paint.geo(), misc: o.misc.geo(), glass: o.glass.p.length ? o.glass.geo() : dummy(), wheel: dummy() }; } }
 };

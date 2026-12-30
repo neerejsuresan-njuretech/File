@@ -5,15 +5,15 @@ import { teach, settle } from './body.js';
 import { LOOK } from './feel.js';
 import { personMaterial } from './materials.js';
 import { outfit } from './look.js';
-import { GARAGE } from './vehicles.js';
+import { GARAGE } from './vehicles.js'; import { CRAFT } from './craftwork.js'; Object.assign(GARAGE, CRAFT);
 import { LIVERY } from './livery.js';
 import { clamp, lerp, damp, angDiff, smooth, U, mulberry, hash } from './util.js';
 const D3 = new THREE.Object3D(), M4 = new THREE.Matrix4(), M5 = new THREE.Matrix4(), M6 = new THREE.Matrix4(), V = new THREE.Vector3(), HIDE = new THREE.Matrix4().makeScale(0, 0, 0);
 const pick = a => a[Math.floor(Math.random() * a.length)], Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), Q3 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), AX = new THREE.Vector3(1, 0, 0);
 // turn compressed model data into plain floats with the node transform applied
 export function bake(mesh) { mesh.updateWorldMatrix(true, false); const g = new THREE.BufferGeometry(), s = mesh.geometry; for (const k in s.attributes) { const a = s.attributes[k], n = a.itemSize, o = new Float32Array(a.count * n); for (let i = 0; i < a.count; i++) for (let j = 0; j < n; j++) o[i * n + j] = a.getComponent(i, j); g.setAttribute(k, new THREE.BufferAttribute(o, n)); } if (s.index) g.setIndex(s.index.clone()); g.applyMatrix4(mesh.matrixWorld); return g; }
-const COLORS = { auto: ['#0d0d0f'], scooter: ['#8c1d22', '#1d3f7a', '#e8e8e4', '#1a1a1c', '#3f7f6a'], saloon: ['#e9ebec', '#8d9398', '#151619', '#7c1016', '#1c3a63', '#c9c3b4'], suv: ['#eceeee', '#17181b', '#22364a', '#5a1a16', '#6c7168'], bus: ['#a80f16', '#d9251c', '#e9edf0', '#2c8f45', '#2f86c9', '#6d1230'], fire: ['#b1120f'], truck: ['#d9822b', '#b32a1f', '#1f5fa8'], van: ['#ecebe5', '#b9c0c4', '#e4ddc8'], danfo: ['#e9e6dc', '#c9ced2'], coach: ['#0c0d10'], jeep: ['#eceeee', '#3c4a3a', '#17181b', '#6b1512', '#c9c3b4'], bike: ['#121214', '#4a0f12', '#1c2f24', '#24262b'] };
-const CAP = { auto: 16, scooter: 14, saloon: 14, suv: 13, bus: 9, fire: 2, truck: 5, van: 8, danfo: 8, bike: 14, coach: 7, jeep: 10 };
+const COLORS = { auto: ['#0d0d0f'], scooter: ['#8c1d22', '#1d3f7a', '#e8e8e4', '#1a1a1c', '#3f7f6a'], saloon: ['#e9ebec', '#8d9398', '#151619', '#7c1016', '#1c3a63', '#c9c3b4'], suv: ['#eceeee', '#17181b', '#22364a', '#5a1a16', '#6c7168'], bus: ['#a80f16', '#d9251c', '#e9edf0', '#2c8f45', '#2f86c9', '#6d1230'], fire: ['#b1120f'], truck: ['#d9822b', '#b32a1f', '#1f5fa8'], van: ['#ecebe5', '#b9c0c4', '#e4ddc8'], danfo: ['#e9e6dc', '#c9ced2'], coach: ['#0c0d10'], jeep: ['#eceeee', '#3c4a3a', '#17181b', '#6b1512', '#c9c3b4'], bike: ['#121214', '#4a0f12', '#1c2f24', '#24262b'], heli: ['#e9ebec', '#8c1d22', '#16324f', '#1b1d1f'], prop: ['#eef0f1', '#e8e2cf'], liner: ['#eceeef'], mbt: ['#4b5136', '#5c5a3e'] };
+const CAP = { auto: 16, scooter: 14, saloon: 14, suv: 13, bus: 9, fire: 2, truck: 5, van: 8, danfo: 8, bike: 14, coach: 7, jeep: 10, heli: 5, prop: 4, liner: 3, mbt: 4 };
 // top speed and pull in m/s, brakes, tyre grip, steering lock at walking pace and at speed, wheelbase, spring stiffness and how far the body leans and dives
 export const SPEC = {
   auto: { top: 15, acc: 4.2, brk: 8, grip: 6.2, lock: .82, hi: .13, wb: 1.9, k: 52, lean: .017, dive: .008, name: 'Auto-rickshaw', seat: 0, pose: 'ride', eng: 62 },
@@ -27,7 +27,12 @@ export const SPEC = {
   van: { top: 30, acc: 3.7, brk: 10, grip: 7.8, lock: .64, hi: .085, wb: 2.35, k: 58, lean: .013, dive: .0062, name: 'Van', eng: 44 },
   danfo: { top: 31, acc: 3.3, brk: 9.5, grip: 7.2, lock: .64, hi: .08, wb: 2.97, k: 46, lean: .0125, dive: .0055, name: 'Traveller', eng: 40 },
   coach: { top: 29, acc: 2.9, brk: 7.6, grip: 5.9, lock: .74, hi: .07, wb: 6.1, k: 28, lean: .011, dive: .0042, name: 'Tourist coach', eng: 30 },
-  jeep: { top: 38, acc: 4.8, brk: 11, grip: 7.9, lock: .64, hi: .08, wb: 2.72, k: 44, lean: .0145, dive: .007, name: 'Jeep', pose: 'drive', eng: 36 }
+  jeep: { top: 38, acc: 4.8, brk: 11, grip: 7.9, lock: .64, hi: .08, wb: 2.72, k: 44, lean: .0145, dive: .007, name: 'Jeep', pose: 'drive', eng: 36 },
+  // things that fly: top speed, the speed at which the wings carry, how fast the nose comes up
+  heli: { fly: 'heli', top: 46, acc: 6, brk: 8, grip: 6, lock: .5, hi: .2, wb: 3, k: 40, lean: 0, dive: 0, name: 'Helicopter', pose: 'drive', eng: 40 },
+  prop: { fly: 'wing', top: 58, lift: 24, acc: 7.5, nose: 1.8, brk: 9, grip: 6, lock: .5, hi: .1, wb: 2.4, k: 40, lean: 0, dive: 0, name: 'Light aircraft', pose: 'drive', eng: 44 },
+  liner: { fly: 'wing', top: 78, lift: 46, acc: 8.5, nose: .9, brk: 9, grip: 6, lock: .5, hi: .1, wb: 14, k: 20, lean: 0, dive: 0, name: 'Airliner', eng: 30 },
+  mbt: { top: 15, acc: 3.4, brk: 9, grip: 9, lock: 1.1, hi: .45, wb: 2.6, k: 30, lean: .006, dive: .006, name: 'Battle tank', eng: 26 }
 };
 export class Fleet {
   constructor(scene, gltf, meta, M, q) {

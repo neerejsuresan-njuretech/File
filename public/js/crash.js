@@ -6,7 +6,7 @@ import { drive, SPEC } from './actors.js';
 import { Particles } from './particles.js';
 import { Phys } from './phys.js';
 import { Jolt } from './jolt.js';
-const MASS = { auto: 420, scooter: 230, bike: 270, saloon: 1250, suv: 1900, van: 1700, danfo: 2600, coach: 11500, jeep: 1750, truck: 6500, bus: 9500, fire: 7800 }, hyp = Math.hypot, rnd = Math.random, D = new THREE.Object3D(), C0 = new THREE.Color(), HP = Math.PI / 2;
+const MASS = { auto: 420, scooter: 230, bike: 270, saloon: 1250, suv: 1900, van: 1700, danfo: 2600, coach: 11500, jeep: 1750, heli: 1600, prop: 1100, liner: 42000, mbt: 40000, truck: 6500, bus: 9500, fire: 7800 }, hyp = Math.hypot, rnd = Math.random, D = new THREE.Object3D(), C0 = new THREE.Color(), HP = Math.PI / 2;
 const two = v => v.type === 'scooter' || v.type === 'bike', open = v => two(v) || v.type === 'auto', inert = v => MASS[v.type] * (v.L * v.L + v.W * v.W) / 12;
 const MAD = ['എടോ, കണ്ണ് കാണില്ലേ?|Hey, can’t you see?', 'എന്റെ വണ്ടി! ഇതാര് നന്നാക്കും?|My vehicle! Who will pay for this?', 'പതുക്കെ ഓടിക്കെടോ!|Drive slowly, man!', 'നോക്കി ഓടിച്ചൂടേ?|Can’t you look where you drive?'], CARE = ['അയ്യോ, അപകടം!|Oh no, an accident!', 'ആർക്കെങ്കിലും പറ്റിയോ?|Is anyone hurt?', 'ആംബുലൻസ് വിളിക്ക്!|Call an ambulance!'];
 const pick = a => a[Math.floor(rnd() * a.length)];
@@ -48,6 +48,7 @@ export class Crash {
   push(v, jx, jz, rx, rz) { const m = MASS[v.type]; v.kx += jx / m; v.kz += jz / m; v.kw = clamp(v.kw + (jx * rz - jz * rx) / inert(v), -5.5, 5.5); }
   // where two boxes overlap: direction that separates a from b, depth and contact point
   touch(a, b) {
+    if (Math.abs((a.y || 0) - (b.y || 0)) > 2.6 || a.air && a.fall) return null;
     const X = v => { const s = Math.sin(v.h), c = Math.cos(v.h), k = v.tip ? Math.abs(Math.sin(v.tip)) : 0, w = v.W / 2 * (1 - k) + v.H / 2 * k; return { x: v.x, z: v.z, r: [c, -s], f: [s, c], w, l: v.L / 2 * .97 }; }, A = X(a), B = X(b), dx = A.x - B.x, dz = A.z - B.z; if (dx * dx + dz * dz > (A.l + A.w + B.l + B.w) ** 2) return null; let best = null; for (const n of [A.r, A.f, B.r, B.f]) { const d = dx * n[0] + dz * n[1], ra = A.w * Math.abs(A.r[0] * n[0] + A.r[1] * n[1]) + A.l * Math.abs(A.f[0] * n[0] + A.f[1] * n[1]), rb = B.w * Math.abs(B.r[0] * n[0] + B.r[1] * n[1]) + B.l * Math.abs(B.f[0] * n[0] + B.f[1] * n[1]), o = ra + rb - Math.abs(d); if (o <= 0) return null; if (!best || o < best.o) best = { o, n: d < 0 ? [-n[0], -n[1]] : n }; }
     let px = 0, pz = 0, k = 0; for (const [P, Q] of [[A, B], [B, A]]) for (const s of [-1, 1]) for (const t of [-1, 0, 1]) { const x = P.x + P.r[0] * s * P.w + P.f[0] * t * P.l, z = P.z + P.r[1] * s * P.w + P.f[1] * t * P.l, ex = x - Q.x, ez = z - Q.z; if (Math.abs(ex * Q.r[0] + ez * Q.r[1]) <= Q.w + .02 && Math.abs(ex * Q.f[0] + ez * Q.f[1]) <= Q.l + .02) { px += x; pz += z; k++; } } if (!k) { px = (A.x + B.x) / 2; pz = (A.z + B.z) / 2; k = 1; } return { ...best, p: [px / k, pz / k] };
   }
@@ -62,6 +63,7 @@ export class Crash {
   sweep(v, dt) { const x = v.x, z = v.z, dx = x - (v.ox ?? x), dz = z - (v.oz ?? z), L = hyp(dx, dz), n = L > .7 && L < 6 ? Math.ceil(L / .6) : 1; for (let i = 1; i <= n; i++) { const X = v.x = x - dx * (1 - i / n), Z = v.z = z - dz * (1 - i / n); this.wall(v, dt); if (v.x !== X || v.z !== Z) break; } v.ox = v.x; v.oz = v.z; }
   // against walls, poles, trees and everything else that stays put
   wall(v, dt) {
+    if (v.air) return;
     const r = Math.min(v.W * .5, 1.1), n = v.L > 6 ? 5 : 3; let deep = null; for (let i = 0; i < n; i++) { const f = (i / (n - 1) - .5) * (v.L - 2 * r * .9), o = { x: v.x + Math.sin(v.h) * f, z: v.z + Math.cos(v.h) * f }, a = { ...o }, h = this.g.push(o, r); if (h) { const dx = o.x - a.x, dz = o.z - a.z, d = hyp(dx, dz); v.x += dx; v.z += dz; if (d > .001 && (!deep || d > deep.d)) deep = { d, n: [dx / d, dz / d], p: [o.x - dx / d * r, o.z - dz / d * r] }; } }
     if (!deep) return; const N = deep.n, R = [deep.p[0] - v.x, deep.p[1] - v.z], u = this.vel(v, ...R), vn = u[0] * N[0] + u[1] * N[1]; if (vn > -.25) return; const dv = -vn, m = MASS[v.type], c = (R[1] * N[0] - R[0] * N[1]) ** 2 / inert(v), j = (1 + clamp(.25 - dv * .012, .04, .25)) * dv / (1 / m + c), tx = u[0] - vn * N[0], tz = u[1] - vn * N[1], tl = hyp(tx, tz) || 1, jt = Math.min(tl * m, j * .35); if (dv < 1.6 && !(v.lo > 0)) { const s = Math.sin(v.h), q = Math.cos(v.h); v.v = ((s * v.v - vn * N[0]) * s + (q * v.v - vn * N[1]) * q) * .985; return; } this.loosen(v, clamp(dv * .07, .16, 1)); this.push(v, N[0] * j - tx / tl * jt, N[1] * j - tz / tl * jt, ...R); this.wound(v, deep.p, N, j / m, dv); this.show(deep.p, dv, v, null, u[0], u[1]); if (v === this.g.P.car && dv > 9) this.gather(deep.p, v);
   }
@@ -103,7 +105,7 @@ export class Crash {
   }
   step(dt) {
     const g = this.g, P = g.P, F = g.fleet, me = P.car; const mv = F.list.filter(v => !v.peer && (v === me || v.lo > 0 || v.duty && Math.abs(v.v) > 2 || v.wreck && Math.abs(v.v) > .3));
-    for (const v of F.list) { if (v.peer) { if (v.tipTo != null) v.tip = damp(v.tip || 0, v.tipTo, 6, dt); this.settleLift(v); continue; } if (this.jolt.cars.has(v) || this.jolt.on && !v.sunk && (v.lo > 0 || v.tw || v.hv) && this.near(v) && this.jolt.wild(v) && this.jolt.take(v)) { if (v.dmg > 38) this.smoke(v, dt); continue; } if (v.lo > 0) this.slide(v, dt); if (v.tip || v.tw || v.pk || v.pw || v.rk || v.rw || v.hv || v.hy) this.settle(v, dt); else v.lift = 0; if (v.wreck || v.knock) this.wreck(v, dt); if (v.dmg > 38) this.smoke(v, dt); }
+    for (const v of F.list) { if (v.peer) { if (v.tipTo != null) v.tip = damp(v.tip || 0, v.tipTo, 6, dt); this.settleLift(v); continue; } if (this.jolt.cars.has(v) || this.jolt.on && !v.sunk && (v.lo > 0 || v.tw || v.hv) && this.near(v) && this.jolt.wild(v) && this.jolt.take(v)) { if (v.dmg > 38) this.smoke(v, dt); continue; } if (v.fall) continue; if (v.lo > 0) this.slide(v, dt); if (v.tip || v.tw || v.pk || v.pw || v.rk || v.rw || v.hv || v.hy) this.settle(v, dt); else v.lift = 0; if (v.wreck || v.knock) this.wreck(v, dt); if (v.dmg > 38) this.smoke(v, dt); }
     for (const a of mv) { if (a.lo > 0 || a === me || a.wreck) this.sweep(a, dt); for (const b of F.list) if (b !== a) { if (a.duty && b.duty || a.wreck && b.ai && !b.wreck && Math.abs(a.v) < .5) continue; const c = this.touch(a, b); if (c) this.hit(a, b, c); } const s = this.vel(a), sp = hyp(...s); if (sp > 1.5) for (const f of [-.4, 0, .4]) this.kick(a.x + Math.sin(a.h) * f * a.L, a.z + Math.cos(a.h) * f * a.L, s[0], s[1], a.W * .55 + .1); }
     if (me && !(me.lo > 0) && me.slip && Math.abs(me.slip) > .12 && Math.abs(me.v) > 6) { me.mk = (me.mk || 0) + dt; if (me.mk > .05) { this.mark(me, me.mk); me.mk = 0; } }
     this.fx(dt);

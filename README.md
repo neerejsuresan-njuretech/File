@@ -81,3 +81,22 @@ Scanned and photo-textured furniture, public domain from Poly Haven, packed by f
 - table.side-tall: James Ray Cock, https://polyhaven.com/a/side_table_tall_01 (CC0)
 
 Building fittings (air conditioners, tanks, dishes, grilles, meters) modelled with Sculta, github.com/wrong-nebula/sculta, from tools/sculta.
+
+## The finish everything has to meet
+
+Set by the owner on 30 December 2026. New work and old work alike.
+
+**Vehicles**
+- Bodies are one closed skin lofted from curves (`loft.js`, `coachwork.js`), never boxes stuck together. Panel gaps, lamps with lenses, mirrors, wipers, plates, tyre tread, a cabin you can see into.
+- Paint has a clear coat and reflects the sky; chrome, rubber, glass and lamps each have their own surface. Lamps and neon glow at night.
+- Liveries are our own drawings in `livery.js`. No real operator, maker, film or character art, and no readable real number plates.
+- Three versions by distance: about 45,000 triangles beside you, 5,000 to 7,000 far away.
+
+**Picture**
+- Clear air, vivid colour, crisp edges. Haze only from real weather, hills or water.
+
+**People and motion**
+- Weight in every move: feet stay where they land, heads and shoulders lag, clothes and hair vary from person to person.
+
+**Before it goes online**
+- Look at it by day and by night in the game, not only on its own. Drive it, crash it, run the missions, and compare the frame time with the last release.

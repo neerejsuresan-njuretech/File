@@ -33,6 +33,11 @@ export class Buses {
   context() {
     const P = this.g.P; if (P.car || P.ride) return null; for (const b of this.list) { const v = b.v; if (v.v > 1.7 || v.wreck || v.lo > 0) continue; const c = Math.cos(v.h), s = Math.sin(v.h), dx = P.x - v.x, dz = P.z - v.z, lx = dx * c - dz * s, lz = dx * s + dz * c; if (Math.abs(lz) < 6.6 && lx > -3 && lx < 7.5) return { t: `Get on the bus to ${b.to[0]}`, f: () => this.board(b) }; } return null;
   }
+  // taking the wheel from the driver: from the aisle, or from the road beside a bus that has stopped
+  hijack() {
+    const g = this.g, P = g.P; let b = P.ride === 'bus' ? this.on?.b : null; if (!b && !P.car && !P.ride) for (const o of this.list) { const v = o.v, c = Math.cos(v.h), s = Math.sin(v.h), dx = P.x - v.x, dz = P.z - v.z, lx = dx * c - dz * s, lz = dx * s + dz * c; if (v.v < 2.5 && !v.wreck && Math.abs(lz) < 7 && Math.abs(lx) < 3.4) b = o; } if (!b || b.v.duty) return null;
+    return { t: 'Hijack the bus', f: () => { const v = b.v; if (P.ride) { this.on = null; g.sheet(); g.getDown(); } const i = this.list.indexOf(b); if (i >= 0) this.list.splice(i, 1); b.own = 1; this.mine = [...(this.mine || []), b]; v.ai = 0; v.v = 0; g.crime().jack(v); g.crime().deed('jack', null, 90); v.mine = 1; g.board(v); g.toast('The bus is yours', 'The passengers are screaming. Police are on their way', 3200); } };
+  }
   board(b) { const g = this.g, P = g.P; P.ride = 'bus'; P.rv = b.v; this.on = { b, to: null, ask: 1.6, t: 0 }; g.audio.thud(3); g.toast(LIV[b.liv][4] ? 'KSRTC ' + LIV[b.liv][1] : b.name, `To ${b.to[0]} via ${b.via}`, 2600); }
   ahead(b) { return b.p.stops.filter(o => o.s > b.v.s + 12).slice(0, 4); }
   name(o) { const e = this.T.edge?.(o.x, o.z, 7), n = e && e.w.name; let m = null, md = 160; for (const k of this.T.marks || []) { const d = hyp(k.x - o.x, k.z - o.z); if (d < md) { md = d; m = k; } } return m ? m.name + ' stop' : n ? n + ' stop' : 'Bus stop ' + (o.i + 1); }

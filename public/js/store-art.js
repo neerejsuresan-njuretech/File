@@ -1,6 +1,6 @@
 // The picture of each thing in the shop: a photo taken inside the game, or a drawn sign for cash and powers. Used by the phone app, the purchase page and /shop/.
 import { ITEMS } from './store-items.js';
-const PIC = new Set(['bike', 'auto', 'van', 'saloon', 'danfo', 'suv', 'bus', 'gold', 'neon', 'ember', 'chrome', 'royal', 'night', 'shift']);
+const PIC = new Set(['bike', 'auto', 'van', 'saloon', 'danfo', 'suv', 'jeep', 'truck', 'coach', 'bus', 'gold', 'neon', 'ember', 'chrome', 'royal', 'night', 'shift']);
 const note = (x, y, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-26" y="-13" width="52" height="26" rx="3" fill="#2f9e68" stroke="#0b3d2a" stroke-width="2"/><circle r="8" fill="#bff0cf"/><path d="M-20-8h6M14 8h6" stroke="#bff0cf" stroke-width="2.5"/></g>`, W = 'fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"', Y = W.replace('#fff', '#ffc526');
 const SIGN = {
   cash1: note(80, 52, -8), cash2: note(70, 38, -14) + note(88, 50, 6) + '<path d="M44 46l36 24 36-24v34H44z" fill="#f3e2c0" stroke="#6b4a20" stroke-width="2.5"/>',

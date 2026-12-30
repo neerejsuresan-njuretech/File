@@ -1,6 +1,7 @@
 // Every sound effect is made here in the browser, so there are no effect files to download. The songs are in music.js.
 // Engines: how many firings a turn, how rough, how dark, idle and top revs (turns a second), top speed of each gear in m/s, loudness
 const ENG = {
+  ev: [9, .03, 2600, 1.5, 62, [46], .26],
   auto: [1, .75, 2400, 19, 72, [5, 9, 13, 18], .8], scooter: [1, .45, 2600, 24, 96, [7, 12, 18, 27], .55], bike: [1, .55, 2100, 17, 92, [9, 16, 24, 32, 42], .85], saloon: [2, .22, 1500, 13, 74, [9, 17, 26, 36, 50], .6],
   suv: [2, .3, 1300, 12, 64, [8, 16, 25, 35, 48], .75], van: [2, .42, 1250, 13, 62, [7, 13, 20, 28, 36], .75], coach: [3, .5, 1200, 10, 38, [5, 9, 15, 22, 30], 1], heli: [4, .55, 1500, 22, 34, [200], 1.1], prop: [3, .5, 1700, 18, 64, [200], 1], liner: [1, .12, 900, 30, 60, [300], .9], mbt: [3, .7, 900, 8, 30, [4, 8, 12], 1.2], jeep: [2, .4, 1250, 12, 58, [8, 15, 24, 34, 44], .85], danfo: [2, .5, 1200, 12, 58, [6, 12, 19, 27], .8], truck: [3, .6, 1300, 9, 38, [4, 8, 13, 19, 27], 1], bus: [3, .5, 1250, 9, 36, [5, 9, 15, 22, 30], 1], fire: [3, .55, 1300, 9, 40, [5, 10, 16, 23, 32], 1]
 }, rnd = Math.random, BASE = 40;

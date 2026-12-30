@@ -6,7 +6,7 @@ import { busInside, BUS } from './bus.js';
 import { coach, COACH, build } from './coachwork.js';
 const hyp = Math.hypot, mixv = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const NP = [[1, 1, 1], [.4, .3, 0]];
-const plate = (M, y, z, f) => { M.box(-.26, .26, y - .062, y + .062, z, z + f * .012, PLATE); for (let i = 0; i < 9; i++) if (i !== 2 && i !== 4) M.box(-.215 + i * .049, -.185 + i * .049, y - .034, y + .034, z + f * .012, z + f * .0135, [[.05, .05, .06], [.6, 0, 0]]); };
+const plate = (M, y, z, f) => { M.box(-.26, .26, y - .062, y + .062, z, z + f * .012, PLATE); for (let i = 0; i < 9; i++) if (i !== 2 && i !== 4) M.box(-.215 + i * .049, -.185 + i * .049, y - .034, y + .034, z + f * .012, z + f * .0135, [[.05, .05, .06], [.6, 0, -.4]]); };
 const seat = (M, x, y, z, w = .48, h = .62, c = SEAT) => { M.box(x - w / 2, x + w / 2, y - .1, y + .04, z - .22, z + .28, c, { pitch: .08 }); M.box(x - w / 2, x + w / 2, y, y + h, z - .34, z - .2, c, { pitch: -.2 }); M.box(x - .13, x + .13, y + h + .02, y + h + .17, z - .44, z - .35, c, { pitch: -.15 }); };
 // ---------- the black and yellow auto-rickshaw
 function auto(l) {

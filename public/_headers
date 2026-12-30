@@ -1,7 +1,7 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: geolocation=(), camera=(), microphone=(), payment=()
+  Permissions-Policy: geolocation=(), camera=(), microphone=(), payment=(self "https://checkout.razorpay.com" "https://api.razorpay.com")
 /art/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /photos/*
@@ -16,3 +16,5 @@
   Cache-Control: public, max-age=3600, stale-while-revalidate=604800
 /engine/*
   Cache-Control: public, max-age=600, stale-while-revalidate=86400
+/shop/pic/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

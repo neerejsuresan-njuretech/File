@@ -28,7 +28,9 @@ The first deploy creates the player database, turns on the AI replies and attach
 
 ## The shop
 
-`public/js/store-items.js` holds every item and price; the game, the server and the page `/shop/` all read it. Buyers pay on a Razorpay **payment page** at `https://pages.razorpay.com/truecity`. Razorpay then calls the server (`src/shop.js`), which unlocks the item for that account. No Razorpay API keys are used. Until the secret below is set, the shop shows no prices to pay.
+`public/js/store-items.js` holds every item and price; the game, the server and the page `/shop/` all read it. Buyers pay on a Razorpay **payment page** at `https://pages.razorpay.com/truecity`. Razorpay then calls the server (`src/shop.js`), which unlocks the item for that account. Until the secret below is set, the shop shows no prices to pay.
+
+**Paying inside the game (optional).** When `play.njuregroup.in` is approved in Razorpay under Account & Settings > Websites & API keys, generate a live API key there and add two more Cloudflare secrets: `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Razorpay's window then opens over the game with the price fixed by the server. If the keys are missing, or Razorpay does not answer, the payment page is used. Add the keys only after the website is approved. Pictures of the items are in `public/shop/pic/`; drawn signs are in `public/js/store-art.js`.
 
 1. In Razorpay, create a payment page with the address **truecity**. Give it one price field named **Amount**, of the kind where the customer decides the amount (minimum ₹1), and one required text field named **True City code**. The game fills both in through the link, so do not rename them.
 2. In Razorpay, Account & Settings, Webhooks: add `https://play.njuregroup.in/api/razorpay` with the events `payment.captured` and `refund.processed`, and a secret of your choice.

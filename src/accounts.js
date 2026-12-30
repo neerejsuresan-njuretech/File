@@ -1,7 +1,7 @@
 // Accounts: an email address, a code sent to it, and one saved game. No passwords are kept. Codes and sign-in keys are stored only as hashes.
 import { DurableObject } from 'cloudflare:workers';
 import { send, codeMail, welcomeMail, mailReady } from './mail.js';
-import { tables, owned, packs, order, paid, told } from './shop.js';
+import { tables, owned, packs, order, paid, told, inside, open } from './shop.js';
 const DAY = 864e5, hex = b => [...new Uint8Array(b)].map(v => v.toString(16).padStart(2, '0')).join(''), hash = async s => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('true-city:' + s))), secret = n => hex(crypto.getRandomValues(new Uint8Array(n))), MAIL = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/, MAX = 400000;
 const same = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return !d; };
 export class Accounts extends DurableObject {
@@ -29,8 +29,8 @@ export class Accounts extends DurableObject {
   }
   // the shop: what is open and owned, a new purchase, and word from Razorpay (checked before it gets here)
   get selling() { return !!this.env.RAZORPAY_WEBHOOK_SECRET && mailReady(this.env); }
-  async shop(key) { const p = await this.who(key); return [200, { open: this.selling, me: !!p, owned: p ? owned(this, p.id) : [], packs: p ? packs(this, p.id) : [] }]; }
-  async buy(key, b) { if (!this.selling) return [503, { error: 'off' }]; const p = await this.who(key); if (!p) return [401, { error: 'signed out' }]; if (b.adult !== true) return [400, { error: 'adult' }]; return order(this, p.id, String(b.item || '')); }
+  async shop(key) { const p = await this.who(key); return [200, { open: this.selling, inside: inside(this.env), me: !!p, owned: p ? owned(this, p.id) : [], packs: p ? packs(this, p.id) : [] }]; }
+  async buy(key, b) { if (!this.selling) return [503, { error: 'off' }]; const p = await this.who(key); if (!p) return [401, { error: 'signed out' }]; if (b.adult !== true) return [400, { error: 'adult' }]; return open(this.env, order(this, p.id, String(b.item || ''))); }
   async paid(p) { return paid(this, p); }
   async out(key) { if (key) this.sql.exec('DELETE FROM keys WHERE h = ?', await hash(key)); return [200, { ok: true }]; }
   async forget(key) { const p = await this.who(key); if (!p) return [401, { error: 'signed out' }]; this.sql.exec('DELETE FROM keys WHERE who = ?', p.id); this.sql.exec('DELETE FROM codes WHERE email = ?', p.email); this.sql.exec('DELETE FROM people WHERE id = ?', p.id); return [200, { ok: true }]; }

@@ -2,6 +2,7 @@
 // The body floats at the height of the waves, soaks through and drips dry. Vehicles that roll in fill and sink.
 import { clamp, damp, U } from './util.js';
 import { WATERLINE as WL } from './body.js';
+import { SEA } from './actors.js';
 import { swell } from './sea.js';
 const hyp = Math.hypot, rnd = Math.random;
 export class Swim {
@@ -31,6 +32,7 @@ wave(x, z, d) { const T = this.g.T(); return swell(x, z, d, !!(T.town?.sea || T.
   // a vehicle in deep water
   sink(v) { const g = this.g; if (v.sink) return; v.sink = .01; v.fuel = 0; this.cars.push(v); g.toast('It is filling with water', 'Get out and swim', 2600); this.px?.splash(v.x, this.wy + .05, v.z, 6, 2.4); g.audio.burst(260, .6, .5, 1.2, 'lowpass'); }
   step(dt) {
+    SEA.y = this.wy; SEA.t = this.g.t(); SEA.ground ??= (x, z) => this.g.surface(x, z); SEA.wave ??= (x, z, d) => this.wave(x, z, d); SEA.splash ??= (x, y, z, k) => { const c = this.cam.position; if (hyp(c.x - x, c.z - z) > 60) return; if (k) this.px?.splash(x, y + .02, z, k, .7); else this.px?.ripple(x, y + .02, z, .9, 1.8); };
     const g = this.g, P = g.P, wy = this.wy, cam = this.cam, hero = g.hero(), deep = wy > -900 && cam.position.y < wy + (P.swim ? this.wave(cam.position.x, cam.position.z, 3) : 0) - .02 && g.surface(cam.position.x, cam.position.z) < wy; if (P.swim && (P.car || P.ride || P.sit)) this.leave(); if (deep !== this.was) { this.was = deep; this.el.classList.toggle('on', deep); g.audio.muffle?.(deep); }
     const showB = P.swim && this.breath < .985; if (this.bar.hidden === showB) this.bar.hidden = !showB; if (showB) { this.bar.firstChild.style.width = this.breath * 100 + '%'; this.bar.classList.toggle('low', this.breath < .25); }
     if (!P.swim) this.wet = Math.max(0, this.wet - dt / 55); const u = hero?.mesh.material.userData.soak; if (u) u.value = damp(u.value, this.wet, 6, dt); if (this.wet > .15 && !P.swim && !P.car && rnd() < dt * this.wet * 16) this.px?.puff(P.x + (rnd() - .5) * .4, P.y + .3 + rnd() * 1.1, P.z + (rnd() - .5) * .4, { k: 1, g: 9.8, s: .008 + rnd() * .008, gs: 0, r: .85, gr: .95, b: 1, a: .8, t: .7 });

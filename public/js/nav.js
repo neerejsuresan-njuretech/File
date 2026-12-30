@@ -19,7 +19,7 @@ export class Nav {
   in(x, z) { return Math.abs(x) < R - 3 && Math.abs(z) < R - 3; }
   // ---------- somebody going to a place that moves: which way to face now
   aim(p, tx, tz, a) {
-    if (!this.on || !this.in(p.x, p.z) || !this.in(tx, tz)) return a; const d = hyp(tx - p.x, tz - p.z), t = this.g.t(); if (d < 1.9) return a; let n = p.nav; if (!n || n.key !== this.key) n = p.nav = { key: this.key, t: -9, L: null, i: 0, x: 1e9, z: 0 };
+    if (p.afl || !this.on || !this.in(p.x, p.z) || !this.in(tx, tz)) return a; const d = hyp(tx - p.x, tz - p.z), t = this.g.t(); if (d < 1.9) return a; let n = p.nav; if (!n || n.key !== this.key) n = p.nav = { key: this.key, t: -9, L: null, i: 0, x: 1e9, z: 0 };
     if (!n.busy && (t - n.t > 2.5 || t - n.t > .45 && hyp(tx - n.x, tz - n.z) > 1.1)) { n.busy = 1; n.t = t; n.x = tx; n.z = tz; this.q.push([[p.x, this.y(p.x, p.z), p.z, tx, this.y(tx, tz), tz, 0], L => { n.busy = 0; n.L = L; n.i = 1; }]); }
     const L = n.L; if (!L) return a; while (n.i < L.length / 2 - 1 && hyp(L[n.i * 2] - p.x, L[n.i * 2 + 1] - p.z) < .75) n.i++; if (n.i >= L.length / 2 - 1) return a; p.dodge = Math.min(p.dodge || 0, .34); return Math.atan2(L[n.i * 2] - p.x, L[n.i * 2 + 1] - p.z);
   }

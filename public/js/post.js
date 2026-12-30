@@ -13,7 +13,7 @@ export class Post {
     this.mUp = mk('uniform sampler2D t;uniform vec2 px;uniform float k;void main(){vec3 c=texture2D(t,v).rgb*.25;c+=(texture2D(t,v+vec2(px.x,0.)).rgb+texture2D(t,v-vec2(px.x,0.)).rgb+texture2D(t,v+vec2(0.,px.y)).rgb+texture2D(t,v-vec2(0.,px.y)).rgb)*.125;c+=(texture2D(t,v+px).rgb+texture2D(t,v-px).rgb+texture2D(t,v+vec2(px.x,-px.y)).rgb+texture2D(t,v+vec2(-px.x,px.y)).rgb)*.0625;gl_FragColor=vec4(c*k,1.);}', { t: { value: null }, px: { value: new THREE.Vector2() }, k: { value: 1 } }); this.mUp.blending = THREE.AdditiveBlending; this.mUp.transparent = true;
     if (q.ao) {
       this.mAO = mk(`uniform sampler2D d;uniform mat4 iP,P;uniform vec2 px;uniform vec3 sv;
-       vec3 pos(vec2 u){float z=texture2D(d,u).r;vec4 p=iP*vec4(vec3(u,z)*2.-1.,1.);return p.xyz/p.w;}
+       vec3 pos(vec2 u){u=(floor(u/px+.01)+.5)*px;float z=texture2D(d,u).r;vec4 p=iP*vec4(vec3(u,z)*2.-1.,1.);return p.xyz/p.w;}
        void main(){vec3 p=pos(v);if(-p.z>90.){gl_FragColor=vec4(1.,-p.z,0.,1.);return;}vec3 r1=pos(v+vec2(px.x,0.)),l1=pos(v-vec2(px.x,0.)),u1=pos(v+vec2(0.,px.y)),d1=pos(v-vec2(0.,px.y));vec3 dx=abs(r1.z-p.z)<abs(p.z-l1.z)?r1-p:p-l1,dy=abs(u1.z-p.z)<abs(p.z-d1.z)?u1-p:p-d1;vec3 n=normalize(cross(dx,dy));
         float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2831;float R=.75;float sr=R*P[1][1]/-p.z*.5;sr=min(sr,.16);float o=0.;const int N=${q.aoN};for(int i=0;i<N;i++){float f=(float(i)+.5)/float(N);float t=a+float(i)*2.39996;vec2 q=v+vec2(cos(t)*P[0][0]/P[1][1],sin(t))*sr*sqrt(f);vec3 w=pos(q)-p;float L=length(w);o+=max(0.,dot(n,w)/L-.13-.002*-p.z)*smoothstep(R*1.6,R*.3,L);}
         // contact shadows: a short walk through the picture towards the sun

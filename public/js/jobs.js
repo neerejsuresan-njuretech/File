@@ -95,7 +95,7 @@ export class Jobs {
   step(dt) {
     const j = this.j, g = this.g; if (!j) { this.busy = null; return; } j.t += dt; if (j.t > j.time * 2) { g.toast('The shift is over', j.earned ? `You are paid ${g.fmt(Math.round(j.earned * .5))}` : '', 2600); if (j.earned) g.pay(Math.round(j.earned * .5), WORK[j.id][0], true); g.G.job = null; g.P.carry = false; return; }
     if (this.busy) { const b = this.busy, P = g.P; b.t += dt; if (P.v > .6 || P.car) { this.busy = null; g.toast('You stopped', 'Stand still until it is done', 1600); return; } g.hero().play(g.hero().act?.[b.clip] ? b.clip : 'talk', .2); if (b.t >= b.s) { this.busy = null; this.done(1); } }
-    if (j.act === 'bus' && this.at()) { j.hold = (j.hold || 0) + dt; if (j.hold > 2.6) { j.hold = 0; g.audio.tone(1450, .12, .06); this.done(1); if (this.j) g.toast('Double bell', 'Next: ' + this.j.b.name, 1800); } } else j.hold = 0;
+    const dc = j.act === 'bus' && g.controls?.(), dv = g.P.car; if (dc && dc.strict(dv) && !j.real) { j.real = 1; j.time += 25 + j.steps.length * 12; } if (j.act === 'bus' && this.at() && !(dc && dc.strict(dv) && !(dv.dr?.d[0] || dv.dr?.d[1]))) { j.hold = (j.hold || 0) + dt; if (j.hold > 2.6) { j.hold = 0; g.audio.tone(1450, .12, .06); this.done(1); if (this.j) g.toast('Double bell', 'Next: ' + this.j.b.name, 1800); } } else j.hold = 0;
   }
 }
 const P0 = g => g.P.car;
